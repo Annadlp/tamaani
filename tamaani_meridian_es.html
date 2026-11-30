@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMAANI · Meridian Minerals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest-deep:#0E2117;
+  --forest:#16311F;
+  --forest-panel:#1B3A26;
+  --forest-line:#2C5136;
+  --paper:#F0E8D3;
+  --paper-dim:#B9C2A6;
+  --paper-faint:#8B987E;
+  --achiote:#E0532F;      /* компания / давление проекта */
+  --achiote-soft:#F0794F;
+  --river:#5FA8A0;        /* община */
+  --river-soft:#8AC7BE;
+  --kapok:#E4C97E;        /* нарушения / акценты */
+  --danger-zone:#7E2A16;
+  --safe-zone:#3F7A4C;
+  --serif:"Alegreya", Georgia, "Times New Roman", serif;
+  --sans:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--forest-deep);
+  color:var(--paper);
+  font-family:var(--sans);
+  font-size:18px;
+  line-height:1.55;
+  min-height:100vh;
+}
+body::before{ /* тонкая текстура тропического полога */
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% -5%, rgba(95,168,160,.10), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 90% 0%, rgba(228,201,126,.07), transparent 60%);
+}
+#app{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:0 20px 90px}
+
+/* ---------- шапка ---------- */
+header.masthead{padding:26px 0 10px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.masthead h1{
+  font-family:var(--serif);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1.1;
+}
+.masthead h1 small{
+  display:block;font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--kapok);margin-bottom:6px;
+}
+.masthead .case{color:var(--paper-dim);font-size:14px;margin-left:auto;text-align:right;max-width:280px}
+.masthead svg{flex:none}
+
+/* ---------- панель состояния ---------- */
+.dash{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg, var(--forest-deep) 82%, transparent);
+  padding:12px 0 18px;
+}
+.dash-inner{
+  background:var(--forest);border:1px solid var(--forest-line);border-radius:14px;
+  padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+.gauge-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.gauge-head .glabel{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-dim)}
+.gauge-head .gval{font-family:var(--serif);font-size:26px;font-weight:800}
+.gauge-head .gval .of{font-size:15px;color:var(--paper-faint);font-weight:500}
+.gauge-head .gdelta{font-family:var(--serif);font-weight:800;font-size:18px;margin-left:10px;opacity:0;transition:opacity .3s}
+.gauge-head .gdelta.show{opacity:1}
+.gauge-head .gdelta.up{color:var(--achiote-soft)}
+.gauge-head .gdelta.down{color:var(--river-soft)}
+
+.gauge{position:relative;height:30px;border-radius:8px;overflow:hidden;background:#122B1C;border:1px solid var(--forest-line)}
+.gauge .zone{position:absolute;top:0;bottom:0}
+.gauge .zone.safe{left:0;width:20%;background:linear-gradient(90deg, rgba(63,122,76,.55), rgba(63,122,76,.15))}
+.gauge .zone.hot{right:0;width:16%;background:linear-gradient(90deg, rgba(126,42,22,.15), rgba(126,42,22,.75))}
+.gauge .fill{
+  position:absolute;left:0;top:0;bottom:0;
+  background:linear-gradient(90deg, rgba(224,83,47,.28), rgba(224,83,47,.72));
+  transition:width .7s cubic-bezier(.25,.9,.3,1.15);
+}
+.gauge .marker{
+  position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--paper);border-radius:2px;
+  box-shadow:0 0 10px rgba(240,232,211,.6);
+  transition:left .7s cubic-bezier(.25,.9,.3,1.15);
+}
+.gauge .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(240,232,211,.14)}
+.gauge-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--paper-faint);margin-top:5px}
+.gauge-legend .end{color:var(--achiote-soft)}
+.gauge-legend .start{color:#8FCB9B}
+
+.dash-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.res{
+  flex:1;min-width:120px;background:var(--forest-panel);border:1px solid var(--forest-line);
+  border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px;
+}
+.res svg{flex:none;opacity:.9}
+.res .rname{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim)}
+.res .rpips{display:flex;gap:4px;margin-top:3px}
+.res .pip{width:14px;height:8px;border-radius:3px;background:var(--river);transition:all .3s}
+.res .pip.off{background:transparent;border:1px solid var(--forest-line)}
+.res.drained .rname{color:var(--achiote-soft)}
+
+.vio-strip{margin-top:12px}
+.vio-strip .vhead{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.vio-strip .vcount{font-family:var(--serif);font-weight:800;font-size:16px;color:var(--kapok)}
+.vio-tags{display:flex;flex-wrap:wrap;gap:6px}
+.vio-tag{
+  font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid rgba(228,201,126,.5);
+  color:var(--kapok);background:rgba(228,201,126,.07);
+}
+.vio-none{font-size:14px;color:var(--paper-faint);font-style:italic}
+.crisis{
+  margin-top:10px;padding:8px 12px;border-radius:8px;font-weight:700;
+  background:rgba(224,83,47,.15);border:1px solid rgba(224,83,47,.6);color:var(--achiote-soft);
+  animation:pulse-crisis 1.6s ease-in-out infinite;
+}
+@keyframes pulse-crisis{50%{background:rgba(224,83,47,.28)}}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+/* ---------- сцена ---------- */
+main .scene{
+  background:var(--forest);border:1px solid var(--forest-line);border-radius:14px;
+  padding:30px 32px 28px;margin-top:8px;animation:scene-in .45s ease both;
+}
+@keyframes scene-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{
+  font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--kapok);
+  display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;
+}
+.eyebrow .stage{color:var(--paper-faint);letter-spacing:.1em}
+.scene h2{font-family:var(--serif);font-weight:800;font-size:32px;line-height:1.15;margin-bottom:16px}
+.scene p{margin-bottom:14px;color:var(--paper)}
+.scene p.dim{color:var(--paper-dim)}
+.recognize{
+  border-left:3px solid var(--river);padding:10px 16px;margin:18px 0;
+  background:rgba(95,168,160,.08);border-radius:0 10px 10px 0;color:var(--river-soft);font-size:16px;
+}
+.recognize b{color:var(--paper);display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.drift-note{
+  display:flex;align-items:center;gap:10px;margin:16px 0;padding:10px 14px;border-radius:10px;
+  background:rgba(224,83,47,.09);border:1px dashed rgba(224,83,47,.45);color:var(--achiote-soft);font-size:15px;
+}
+.drift-note b{font-family:var(--serif);font-size:19px}
+
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.choices h3{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:2px}
+.choice{
+  text-align:left;font-family:var(--sans);font-size:17px;color:var(--paper);cursor:pointer;
+  background:var(--forest-panel);border:1px solid var(--forest-line);border-radius:12px;
+  padding:14px 16px;transition:border-color .15s, transform .12s, background .15s;
+  display:flex;gap:14px;align-items:flex-start;width:100%;
+}
+.choice:hover{transform:translateX(4px)}
+.choice:focus-visible{outline:2px solid var(--kapok);outline-offset:2px}
+.choice .cbadge{
+  flex:none;font-family:var(--serif);font-weight:800;font-size:16px;width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.choice .ctext .clabel{font-weight:500;line-height:1.4}
+.choice .ctext .csub{font-size:13.5px;color:var(--paper-faint);margin-top:4px}
+.choice .cdp{margin-left:auto;flex:none;font-family:var(--serif);font-weight:800;font-size:17px;align-self:center;min-width:44px;text-align:right}
+
+.choice.company:hover{border-color:var(--achiote)}
+.choice.company .cbadge{background:rgba(224,83,47,.16);color:var(--achiote-soft);border:1px solid rgba(224,83,47,.4)}
+.choice.company .cdp.up{color:var(--achiote-soft)}
+.choice.company .cdp.down{color:var(--river-soft)}
+.choice.community:hover{border-color:var(--river)}
+.choice.community .cbadge{background:rgba(95,168,160,.14);color:var(--river-soft);border:1px solid rgba(95,168,160,.4)}
+.choice.community .cdp{color:var(--river-soft)}
+.choice.disabled{opacity:.38;cursor:not-allowed}
+.choice.disabled:hover{transform:none;border-color:var(--forest-line)}
+
+.actor-tag{font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:99px;font-weight:700}
+.actor-tag.company{background:rgba(224,83,47,.15);color:var(--achiote-soft);border:1px solid rgba(224,83,47,.4)}
+.actor-tag.community{background:rgba(95,168,160,.14);color:var(--river-soft);border:1px solid rgba(95,168,160,.4)}
+
+.effects{display:flex;flex-direction:column;gap:8px;margin:18px 0}
+.eff{display:flex;gap:10px;align-items:baseline;font-size:16px}
+.eff .esign{font-family:var(--serif);font-weight:800;flex:none;width:52px;text-align:right}
+.eff.up .esign{color:var(--achiote-soft)}
+.eff.down .esign{color:var(--river-soft)}
+.eff.vio-open .esign{color:var(--kapok)}
+.eff.vio-close .esign{color:#8FCB9B}
+.eff .edesc{color:var(--paper-dim)}
+
+.lesson{
+  border-left:3px solid var(--kapok);padding:10px 16px;margin:16px 0;
+  background:rgba(228,201,126,.06);border-radius:0 10px 10px 0;color:var(--paper-dim);font-size:16px;
+}
+.lesson b{color:var(--kapok);display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+
+.nav-btns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{
+  font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;border-radius:11px;
+  padding:12px 22px;border:1px solid var(--forest-line);background:var(--forest-panel);color:var(--paper);
+  transition:transform .12s, border-color .15s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--river)}
+.btn:focus-visible{outline:2px solid var(--kapok);outline-offset:2px}
+.btn.primary{background:var(--river);border-color:var(--river);color:#0C231D}
+.btn.primary:hover{border-color:var(--river-soft);background:var(--river-soft)}
+.btn.ghost{background:transparent;color:var(--paper-dim);font-weight:500}
+.btn.danger{border-color:rgba(224,83,47,.5);color:var(--achiote-soft)}
+
+.debrief-q{
+  margin-top:22px;padding:16px 18px;border-radius:12px;background:var(--forest-panel);
+  border:1px solid var(--forest-line);
+}
+.debrief-q b{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:8px}
+.debrief-q p{font-family:var(--serif);font-size:19px;font-style:italic;color:var(--paper);margin:0}
+
+/* ---------- финал ---------- */
+.verdict{
+  font-family:var(--serif);font-size:24px;font-weight:800;line-height:1.3;
+  padding:18px 20px;border-radius:12px;margin:18px 0;
+}
+.verdict.win{background:rgba(63,122,76,.2);border:1px solid var(--safe-zone);color:#B9E4C0}
+.verdict.loss{background:rgba(126,42,22,.25);border:1px solid var(--achiote);color:var(--achiote-soft)}
+.verdict.mid{background:rgba(228,201,126,.08);border:1px solid rgba(228,201,126,.5);color:var(--kapok)}
+.final-list{list-style:none;margin:12px 0}
+.final-list li{padding:6px 0;border-bottom:1px dashed var(--forest-line);display:flex;justify-content:space-between;gap:16px}
+.final-list li:last-child{border:none}
+ol.debrief{margin:12px 0 4px 22px}
+ol.debrief li{margin-bottom:8px;font-size:17px}
+.epilogue{
+  margin-top:22px;padding:18px 20px;border-radius:12px;border:1px solid rgba(228,201,126,.4);
+  background:rgba(228,201,126,.05);
+}
+.epilogue b{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--kapok);margin-bottom:8px}
+.epilogue p{font-family:var(--serif);font-size:18px;line-height:1.6}
+
+/* ---------- журнал ---------- */
+.log-wrap{margin-top:18px}
+.log-toggle{width:100%;text-align:left}
+.log{
+  margin-top:10px;background:var(--forest);border:1px solid var(--forest-line);border-radius:12px;
+  padding:14px 18px;max-height:320px;overflow-y:auto;font-size:15px;
+}
+.log .lrow{display:flex;gap:12px;padding:6px 0;border-bottom:1px dashed var(--forest-line)}
+.log .lrow:last-child{border:none}
+.log .lround{flex:none;width:26px;font-family:var(--serif);font-weight:800;color:var(--paper-faint)}
+.log .lwho{flex:none;width:86px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding-top:2px}
+.log .lwho.company{color:var(--achiote-soft)}
+.log .lwho.community{color:var(--river-soft)}
+.log .lwho.system{color:var(--paper-faint)}
+.log .ltext{color:var(--paper-dim)}
+.log .ldp{margin-left:auto;flex:none;font-family:var(--serif);font-weight:800}
+.log .ldp.up{color:var(--achiote-soft)}
+.log .ldp.down{color:var(--river-soft)}
+
+/* ---------- панель фасилитатора ---------- */
+.fac-fab{
+  position:fixed;right:18px;bottom:18px;z-index:80;width:46px;height:46px;border-radius:50%;
+  background:var(--forest-panel);border:1px solid var(--forest-line);color:var(--paper-dim);
+  font-size:20px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+.fac-fab:hover{color:var(--kapok);border-color:var(--kapok)}
+.fac{
+  position:fixed;right:18px;bottom:74px;z-index:80;width:320px;max-height:74vh;overflow-y:auto;
+  background:#12281B;border:1px solid var(--kapok);border-radius:14px;padding:16px;display:none;
+  box-shadow:0 12px 40px rgba(0,0,0,.55);font-size:14px;
+}
+.fac.open{display:block}
+.fac h4{font-family:var(--serif);font-size:17px;color:var(--kapok);margin-bottom:10px}
+.fac .fsec{margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--forest-line)}
+.fac .fsec:last-child{border:none;margin-bottom:0;padding-bottom:0}
+.fac .flabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);margin-bottom:6px}
+.fac .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fac .fbtn{
+  font-size:13px;padding:4px 10px;border-radius:7px;cursor:pointer;
+  background:var(--forest-panel);border:1px solid var(--forest-line);color:var(--paper);
+}
+.fac .fbtn:hover{border-color:var(--kapok)}
+.fac .fname{flex:1;color:var(--paper-dim)}
+.fac .vtoggle{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--paper-dim)}
+.fac .vtoggle input{accent-color:var(--kapok)}
+
+footer{margin-top:40px;font-size:13px;color:var(--paper-faint);text-align:center;line-height:1.6}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .dash{position:static;padding-bottom:10px}
+  main .scene{padding:20px 18px}
+  .scene h2{font-size:25px}
+  .masthead .case{display:none}
+  .choice .cdp{display:none}
+}
+</style>
+<style id="game-theme-v2">
+/* Shared Sarayaku visual system; no gameplay logic. */
+:root{--forest-deep:#fafaff;--forest:#fff;--forest-panel:#eef0fc;--forest-line:#d7d9ef;--paper:#101b32;--paper-dim:#435574;--paper-faint:#526683;--achiote:#F15A30;--achiote-soft:#F15A30;--river:#4950a2;--river-soft:#343a82;--kapok:#8a5100;--danger-zone:#F15A30;--safe-zone:#4950a2;--serif:"Space Grotesk",Arial,sans-serif;--sans:"DM Sans",system-ui,sans-serif}
+body{background:var(--forest-deep);font-size:17px}body::before{display:none}#app{max-width:1100px;padding:0 24px 90px}.game-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--forest-line);font:500 13px "IBM Plex Mono",monospace}.game-nav a{color:var(--river);text-decoration:none}.game-nav .active{background:var(--paper);color:white;padding:5px 9px;border-radius:3px}.masthead{padding:28px 0 16px!important}.masthead h1{font-weight:700;font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}.masthead h1 small,.eyebrow{color:var(--achiote);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em}.masthead svg{display:none}.dash{position:static;background:none;padding:8px 0 14px}.dash-inner,main .scene{border-radius:8px;box-shadow:0 5px 20px #101b320b}.dash-inner{padding:20px}.gauge{background:#eef0fc;height:20px;border-radius:4px}.gauge .zone.safe{background:#d7d9ef}.gauge .zone.hot{background:#ffe9df}.gauge .fill{background:linear-gradient(90deg,#f7a4ba,#F15A30)}.gauge .marker{background:#101b32;box-shadow:none}.gauge .tick{background:#101b3233}.gauge-legend .start{color:#4950a2}.gauge-legend .end{color:#F15A30}.dash-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.res{min-width:0;border-radius:5px}.res .rname{letter-spacing:.02em;font-weight:600}.vio-tag{background:#fff0cf;border-color:#e9c36b;color:#754500;border-radius:4px}.vio-strip .vhead{flex-wrap:wrap}.crisis{background:#ffe9df;color:#F15A30;animation:none}.scene h2{font-weight:700;letter-spacing:-.025em;font-size:clamp(25px,3.5vw,36px)}main .scene{padding:32px 38px}.recognize{background:#eef0fc;color:#343a82;border-radius:0 4px 4px 0}.lesson,.epilogue{background:#fff8e4;color:#435574;border-color:#e9c36b}.choice{background:#fff;border-radius:6px;padding:16px 18px;box-shadow:0 2px 6px #101b3208}.choice.company{border-left:4px solid #F15A30}.choice.community{border-left:4px solid #4950a2}.choice .ctext{display:flex;flex-direction:column;min-width:0}.choice .cbadge{border-radius:4px}.choice.company .cbadge,.actor-tag.company{background:#ffe9df;color:#F15A30;border-color:#f4afc2}.choice.community .cbadge,.actor-tag.community{background:#eef0fc;color:#343a82;border-color:#d7d9ef}.choice.disabled{opacity:.55}.btn{border-radius:4px}.btn.primary{background:#101b32;border-color:#101b32;color:#fff}.btn.primary:hover{background:#4950a2;color:#fff}.btn.ghost{background:white}.debrief-q{border-radius:5px}.verdict.win{background:#eef0fc;color:#343a82}.verdict.loss{background:#ffe9df;color:#F15A30}.verdict.mid{background:#fff0cf;color:#754500}.eff.vio-close .esign{color:#4950a2}.fac{background:#fff;border-color:#d7d9ef;box-shadow:0 12px 40px #101b3233;width:min(360px,calc(100vw - 36px))}.fac-fab{background:#101b32;color:white;box-shadow:0 6px 20px #101b3233}.fac-fab:hover{color:white;background:#4950a2}.round-track{display:flex;gap:6px;margin:10px 0 16px}.round-track span{height:5px;flex:1;background:#d7d9ef;border-radius:3px}.round-track .done{background:#4950a2}.round-track .current{background:#F15A30}.round-label{font:500 12px "IBM Plex Mono",monospace;color:#435574}.log .lwho{width:100px}.log .ltext{overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:3px solid #F15A30;outline-offset:3px}
+@media(max-width:640px){#app{padding:0 14px 80px}.game-nav{flex-wrap:wrap}.dash-row{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-inner{padding:14px}.res{padding:8px;gap:6px}.res svg{width:24px}.gauge-legend{gap:10px;font-size:11px}.vio-strip .vhead{font-size:11px}main .scene{padding:22px 16px}.choice{padding:12px 10px;gap:8px}.choice .cdp{display:block;min-width:28px;font-size:15px}.choice .cbadge{width:28px;height:28px}.choice .ctext .csub{font-size:12px}.nav-btns .btn{flex:1 1 auto}.log .lrow{flex-wrap:wrap;gap:5px}.log .ltext{flex:1 1 60%}.log .lwho{width:auto}.final-list li{flex-wrap:wrap}}
+</style>
+<link rel="icon" type="image/svg+xml" href="assets/tamaani-logo.svg">
+</head>
+<body>
+<div id="app"><nav class="game-nav"><a href="index.html"><img src="assets/tamaani-logo.svg" alt="" width="30" height="30" style="vertical-align:middle;margin-right:8px">TAMAANI · Inicio</a><span>MERIDIAN MINERALS / CLPI</span><span><a href="tamaani_meridian_ru.html" lang="ru">RU</a> · <a href="tamaani_meridian_en.html" lang="en">EN</a> · <span class="active">ES</span></span></nav>
+  <header class="masthead">
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+      
+      <circle cx="27" cy="20" r="9" fill="none" stroke="#E4C97E" stroke-width="2.4"/>
+      <g stroke="#E4C97E" stroke-width="2.2" stroke-linecap="round">
+        <line x1="27" y1="4" x2="27" y2="8"/><line x1="41" y1="20" x2="45" y2="20"/>
+        <line x1="9" y1="20" x2="13" y2="20"/><line x1="37" y1="10" x2="40" y2="7"/>
+        <line x1="14" y1="7" x2="17" y2="10"/>
+      </g>
+      <path d="M6 38 Q14 33 22 38 T38 38 T54 38" fill="none" stroke="#5FA8A0" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M2 46 Q10 41 18 46 T34 46 T50 46" fill="none" stroke="#5FA8A0" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <h1><small>Simulación de negociación · CLPI</small>TAMAANI: Meridian Minerals</h1>
+    <div class="case">Escenario ficticio compuesto<br>Comunidad Valle del Río</div>
+  </header>
+
+  <div class="dash" id="dash"></div>
+  <main id="main"></main>
+
+  <div class="log-wrap">
+    <button class="btn ghost log-toggle" id="logToggle" aria-expanded="false">▸ Registro de sesión (para la reflexión)</button>
+    <div class="log" id="log" hidden></div>
+  </div>
+
+  <footer>Simulación facilitada en línea · avance del proyecto 0–50 · seleccionen ⚙ para acceder al panel de facilitación</footer>
+</div>
+
+<button class="fac-fab" id="facFab" title="Panel de facilitación" aria-label="Panel de facilitación">⚙</button>
+<div class="fac" id="fac" role="dialog" aria-label="Panel de facilitación"></div>
+
+<script>
+const VIOLATIONS={"decision_before":{"label":"Decisión tomada antes de la consulta","principle":"Previo"},"postponed":{"label":"Consulta aplazada mientras avanza el proyecto","principle":"Previo"},"benefits":{"label":"Beneficios en lugar de consentimiento","principle":"Libre"},"bad_rep":{"label":"Representación cuestionada","principle":"Representación legítima"},"fake_community":{"label":"Representación indebida de la comunidad","principle":"Representación legítima"},"formal_info":{"label":"Entrega formal de información sin comprensión","principle":"Informado"},"access":{"label":"Acceso al territorio sin consentimiento","principle":"Previo"},"danger":{"label":"Peligro en el territorio","principle":"Buena fe"}};
+const RESOURCES={"law":{"label":"Apoyo jurídico","hint":"Tribunales, denuncias e impugnaciones jurídicas"},"info":{"label":"Información","hint":"Documentos, peritajes, traducción y pruebas"},"allies":{"label":"Alianzas","hint":"Sociedad civil, medios, observadores y apoyo externo"},"support":{"label":"Movilización comunitaria","hint":"Asambleas, mandatos, protesta y movilización"}};
+const STORIES=[{"id":1,"trap":"T01 · La decisión ya está tomada","title":"Concesión otorgada sin consulta","stage":"Antes de la consulta","intro":"El Estado otorga a Meridian Minerals una concesión de exploración y extracción minera que se superpone con el territorio ancestral de la comunidad ficticia Valle del Río. La comunidad se entera después de la decisión.","recognize":"La negociación comienza demasiado tarde. La empresa presenta el proyecto como irreversible. La comunidad debe cuestionar la legitimidad del procedimiento.","companyMoves":[{"key":"A","dp":6,"opens":["decision_before"],"label":"El contrato está firmado y la concesión es legal: el proyecto sigue adelante","result":"La empresa invoca su contrato con el Estado y continúa los preparativos. Presenta la falta de consulta como un asunto interno del Estado.","lesson":"T01: un hecho consumado sustituye al consentimiento. Cuanto más tiempo pasa sin impugnarse, más normal parece."},{"key":"B","dp":5,"opens":["postponed"],"label":"Consultaremos en la siguiente etapa","result":"La empresa promete explicar el proyecto cuando estén listos los documentos técnicos. Mientras tanto, moviliza contratistas y obtiene permisos.","lesson":"T02: aplazar el diálogo puede llevar al proyecto al punto de no retorno antes de negociar."},{"key":"C","dp":-4,"opens":[],"label":"Suspender los preparativos y consultar antes de cualquier trabajo","result":"La empresa suspende los preparativos. La concesión se otorgó sin consulta previa; la pausa no elimina esa vulneración.","lesson":"Una pausa de buena fe no subsana por sí sola el defecto inicial."}],"communityActions":[{"key":"court","dp":-8,"cost":{"law":1},"closes":["decision_before","postponed"],"label":"Impugnar jurídicamente la concesión","sub":"1 Apoyo jurídico · proyecto −8 · impugna, si están pendientes: Decisión tomada antes de la consulta; Consulta aplazada mientras avanza el proyecto","result":"La comunidad presenta una impugnación basada en las normas aplicables de consulta y derechos indígenas. El proyecto se ralentiza; la vulneración inicial sigue pendiente hasta que se verifique su reparación."},{"key":"docs","dp":-4,"cost":{"info":1},"closes":["postponed"],"label":"Solicitar el contrato de concesión y la documentación del proyecto","sub":"1 Información · proyecto −4 · impugna, si están pendientes: Consulta aplazada mientras avanza el proyecto","result":"La comunidad solicita formalmente el contrato, los mapas y el cronograma. Cuestiona el aplazamiento de la información, pero la concesión no queda anulada."},{"key":"assembly","dp":-2,"cost":{"support":1},"closes":[],"label":"Convocar una asamblea general y acordar una posición común","sub":"1 Movilización comunitaria · proyecto −2","result":"La asamblea adopta una posición común y aclara el mandato de sus representantes. La vulneración inicial sigue pendiente."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Esperar antes de responder","sub":"Recursos conservados · proyecto ±0","result":"Se conservan los recursos, pero las vulneraciones pendientes aceleran el proyecto en la siguiente ronda."}],"debrief":"¿La comunidad recuperó el control del proceso o el proyecto sigue avanzando más rápido que el diálogo sobre el consentimiento?"},{"id":2,"trap":"T03 · Hablemos primero de los beneficios","title":"La empresa visita a la comunidad","stage":"Inicio de la consulta","intro":"Representantes de Meridian Minerals ofrecen empleo, atención médica, equipos y fondos para el desarrollo. Algunas personas reciben ofertas de pagos individuales a cambio de firmar declaraciones de apoyo. Se evita hablar del consentimiento al proyecto minero.","recognize":"Los beneficios sustituyen al consentimiento. Hay que separar la compensación del CLPI y determinar con quién negocia realmente la empresa.","companyMoves":[{"key":"A","dp":5,"opens":["benefits"],"label":"Prometer empleo, atención médica y fondos para el desarrollo","result":"Las promesas y los beneficios dominan la conversación y desplazan la cuestión del consentimiento.","lesson":"T03: hablar primero de beneficios puede dar la impresión de que el consentimiento está implícito."},{"key":"B","dp":7,"opens":["bad_rep"],"label":"Negociar con dirigentes seleccionados por su disposición a aceptar","result":"La empresa obtiene firmas individuales y afirma que los dirigentes apoyan el proyecto. La asamblea no ha tomado esa decisión.","lesson":"T04: la empresa elige a quienes representan a la comunidad. El consentimiento individual no equivale al colectivo."},{"key":"C","dp":0,"opens":[],"label":"Entregar documentos y dar tiempo para deliberar","result":"La empresa entrega materiales sin exigir una respuesta inmediata. Las vulneraciones anteriores siguen pendientes.","lesson":"Una actuación adecuada no elimina los defectos anteriores."}],"communityActions":[{"key":"separate","dp":-5,"cost":{"support":1},"closes":["benefits"],"label":"Asamblea: separar beneficios y consentimiento","sub":"1 Movilización comunitaria · proyecto −5 · impugna, si están pendientes: Beneficios en lugar de consentimiento","result":"La asamblea separa la discusión de beneficios de la decisión autónoma sobre el consentimiento. Aceptar ayuda no implica consentir el proyecto."},{"key":"mandate","dp":-5,"cost":{"support":1},"closes":["bad_rep"],"label":"Verificar los mandatos de los firmantes e impugnar la representación no autorizada","sub":"1 Movilización comunitaria · proyecto −5 · impugna, si están pendientes: Representación cuestionada","result":"La asamblea determina que los firmantes carecían de autorización e informa a la empresa del procedimiento legítimo."},{"key":"court","dp":-8,"cost":{"law":1},"closes":["bad_rep"],"label":"Impugnar jurídicamente los acuerdos individuales","sub":"1 Apoyo jurídico · proyecto −8 · impugna, si están pendientes: Representación cuestionada","result":"El equipo jurídico cuestiona las firmas individuales como prueba de apoyo colectivo. Las decisiones sobre el territorio corresponden a los procedimientos propios de la comunidad."},{"key":"media","dp":-4,"cost":{"allies":1},"closes":[],"label":"Acudir a organizaciones aliadas y medios de comunicación","sub":"1 Alianzas · proyecto −4","result":"Las organizaciones aliadas y periodistas documentan cómo se solicitaron firmas a cambio de beneficios. Aumenta el escrutinio público, pero las disputas sobre mandatos siguen pendientes."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Esperar antes de responder","sub":"Recursos conservados · proyecto ±0","result":"Las vulneraciones pendientes aceleran el proyecto en la siguiente ronda."}],"debrief":"¿Las promesas ayudaron a decidir o los beneficios inmediatos comenzaron a sustituir al consentimiento?"},{"id":3,"trap":"T05 · Aquí están los documentos","title":"Documentos sin comprensión","stage":"Consulta","intro":"La empresa entrega cientos de páginas de evaluación ambiental técnica en el idioma oficial, sin traducción al idioma de la comunidad ni explicación accesible de los impactos. La siguiente etapa de consulta está prevista en dos semanas.","recognize":"Entregar documentos no equivale a informar. Hay que lograr una comprensión real y recuperar el control del cronograma.","companyMoves":[{"key":"A","dp":5,"opens":["formal_info"],"label":"Se entregó la información; la comunidad pudo revisarla","result":"La empresa registra la entrega y desestima la necesidad de traducción y asesoramiento técnico.","lesson":"T05: los documentos sustituyen a la comprensión; el cumplimiento formal oculta la falta de contenido."},{"key":"B","dp":7,"opens":["postponed","formal_info"],"label":"El cronograma avanza: continuar sin esperar a que se comprendan los materiales","result":"La empresa invoca el cronograma aprobado por el ministerio mientras la comunidad intenta entender la terminología técnica.","lesson":"T09: la escasez de tiempo impuesta artificialmente se convierte en presión."},{"key":"C","dp":-4,"opens":[],"closesByCompany":["formal_info","postponed"],"label":"Financiar traducción y asesoramiento independiente sobre riesgos, y dar tiempo","result":"La empresa financia la traducción al idioma de la comunidad y asesoramiento independiente en lenguaje claro, y amplía los plazos. En la simulación se subsanan las vulneraciones pertinentes.","lesson":"Informar de buena fe implica accesibilidad, independencia y plazos adecuados."}],"communityActions":[{"key":"translate","dp":-4,"cost":{"info":1},"closes":["formal_info"],"label":"Exigir traducción y explicación en lenguaje claro","sub":"1 Información · proyecto −4 · impugna, si están pendientes: Entrega formal de información sin comprensión","result":"La comunidad impugna el registro de consulta hasta que los materiales se traduzcan y expliquen."},{"key":"expert","dp":-10,"cost":{"info":2},"closes":["formal_info","postponed"],"label":"Encargar una evaluación independiente del proyecto","sub":"2 Información · proyecto −10 · impugna, si están pendientes: Entrega formal de información sin comprensión; Consulta aplazada mientras avanza el proyecto","result":"Especialistas independientes identifican impactos omitidos, incluidos riesgos para el agua y zonas de caza. La comunidad obtiene su propia evaluación y pruebas."},{"key":"allies","dp":-4,"cost":{"allies":1},"closes":[],"label":"Recurrir a especialistas de la sociedad civil","sub":"1 Alianzas · proyecto −4","result":"Organizaciones aliadas ayudan a interpretar los documentos. El proyecto se ralentiza, pero la vulneración procedimental sigue pendiente."},{"key":"court","dp":-5,"cost":{"law":1},"closes":["postponed"],"label":"Impugnar jurídicamente el cronograma de consulta","sub":"1 Apoyo jurídico · proyecto −5 · impugna, si están pendientes: Consulta aplazada mientras avanza el proyecto","result":"El equipo jurídico cuestiona el cronograma y solicita tiempo suficiente para deliberar de manera informada. La impugnación no implica por sí sola un cambio de plazos."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Esperar antes de responder","sub":"Recursos conservados · proyecto ±0","result":"Las vulneraciones pendientes aceleran el proyecto en la siguiente ronda."}],"debrief":"¿La comunidad contó con información útil para decidir o solo con documentos presentados como prueba de información?"},{"id":4,"trap":"T04 · Sabemos quién los representa","title":"Representación cuestionada","stage":"Consulta","intro":"La empresa afirma que algunos dirigentes y comunidades vecinas apoyan el proyecto. Presenta actas y acuerdos individuales. ¿Quién tiene realmente autoridad para hablar en nombre de la comunidad?","recognize":"La empresa intenta decidir qué sí cuenta. Hay que defender la representación legítima e impugnar los documentos cuestionados antes de que se acepten como hechos.","companyMoves":[{"key":"A","dp":5,"opens":["bad_rep"],"label":"Reunirse en privado con dirigentes seleccionados y anunciar su apoyo","result":"La empresa afirma que los dirigentes apoyan el proyecto sin aclarar quiénes, en qué condiciones ni con qué mandato.","lesson":"Las reuniones opacas son una señal de alerta sobre la representación."},{"key":"B","dp":8,"opens":["fake_community"],"label":"Presentar al Estado una declaración de apoyo parcial","result":"Se presenta un documento firmado por algunos residentes como prueba de consentimiento, aunque Valle del Río no ha tomado una decisión colectiva.","lesson":"Un documento cuestionado puede adquirir vida propia en las instituciones; debe impugnarse ante quienes lo recibieron."},{"key":"C","dp":-4,"opens":[],"label":"Esperar la decisión de la asamblea general","result":"La empresa reconoce que las reuniones individuales no sustituyen al mandato colectivo. El proyecto se ralentiza, pero las vulneraciones anteriores siguen pendientes.","lesson":"El consentimiento debe buscarse mediante los procedimientos propios de la comunidad."}],"communityActions":[{"key":"assembly","dp":-5,"cost":{"support":1},"closes":["bad_rep"],"label":"Asamblea general: confirmar el mandato legítimo","sub":"1 Movilización comunitaria · proyecto −5 · impugna, si están pendientes: Representación cuestionada","result":"La asamblea confirma quién está autorizado a representar a la comunidad conforme a sus procedimientos. Los documentos cuestionados ya presentados al Estado deben impugnarse por separado."},{"key":"court","dp":-8,"cost":{"law":1},"closes":["bad_rep","fake_community"],"label":"Impugnar jurídicamente la representación y el acta cuestionada","sub":"1 Apoyo jurídico · proyecto −8 · impugna, si están pendientes: Representación cuestionada; Representación indebida de la comunidad","result":"La comunidad impugna la autoridad de los representantes y el valor probatorio del acta. Su situación formal sigue sin resolverse hasta que se verifique el resultado."},{"key":"protest","dp":-8,"cost":{"support":1},"closes":["bad_rep"],"label":"Protesta colectiva: no negociar sin mandato","sub":"1 Movilización comunitaria · proyecto −8 · impugna, si están pendientes: Representación cuestionada","result":"La comunidad rechaza públicamente las negociaciones sin mandato y ralentiza el proyecto. La protesta por sí sola no retira el acta de los archivos estatales."},{"key":"allies","dp":-4,"cost":{"allies":1},"closes":["fake_community"],"label":"Documentar públicamente la representación indebida con organizaciones aliadas","sub":"1 Alianzas · proyecto −4 · impugna, si están pendientes: Representación indebida de la comunidad","result":"Organizaciones y medios documentan cómo se recogieron las firmas y quién apoyó realmente el proyecto, cuestionando la credibilidad del acta."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Esperar antes de responder","sub":"Recursos conservados · proyecto ±0","result":"Las vulneraciones pendientes aceleran el proyecto en la siguiente ronda."}],"debrief":"¿Quién tenía autoridad para representar a la comunidad? ¿Puede ser genuino el consentimiento si la empresa elige a quién escuchar?"},{"id":5,"trap":"T07 · Ya comenzamos los trabajos","title":"Las operaciones llegan al territorio","stage":"Antes del consentimiento","intro":"Meridian Minerals inicia la exploración. Entran trabajadores y equipos acompañados por personal de seguridad. La empresa afirma que son actividades preliminares y no extracción.","recognize":"Cada día de operaciones debilita la posición negociadora de la comunidad. No hay que aceptar los hechos consumados como nueva normalidad.","companyMoves":[{"key":"A","dp":6,"opens":["access"],"label":"Enviar equipos al territorio: todavía no es extracción","result":"Trabajadores y maquinaria entran en el territorio de Valle del Río sin decisión comunitaria. Llamarlo exploración normaliza la intrusión.","lesson":"T07/T10: el ingreso al territorio ya forma parte del proyecto."},{"key":"B","dp":8,"opens":["access"],"label":"Pedir al Estado que garantice el acceso mediante la fuerza","result":"Las fuerzas de seguridad estatales restringen la circulación cerca del proyecto. La cuestión del consentimiento queda desplazada por la coerción.","lesson":"Cuando la fuerza estatal sustituye al diálogo, la negociación se vuelve coercitiva."},{"key":"C","dp":-4,"opens":[],"label":"Suspender las operaciones hasta la decisión comunitaria","result":"La empresa retira a los trabajadores. La presión anterior y las vulneraciones pendientes no desaparecen.","lesson":"Suspender las operaciones es necesario, pero no suficiente para restablecer el proceso."}],"communityActions":[{"key":"court","dp":-8,"cost":{"law":1},"closes":["access"],"label":"Solicitar medidas cautelares para suspender las operaciones","sub":"1 Apoyo jurídico · proyecto −8 · impugna, si están pendientes: Acceso al territorio sin consentimiento","result":"La comunidad solicita medidas de protección frente a operaciones no autorizadas. La impugnación no demuestra por sí sola que se haya subsanado la vulneración."},{"key":"refuse","dp":-8,"cost":{"support":1},"closes":["access"],"label":"Organizar una negativa colectiva y pacífica al acceso","sub":"1 Movilización comunitaria · proyecto −8 · impugna, si están pendientes: Acceso al territorio sin consentimiento","result":"La comunidad se moviliza pacíficamente contra las operaciones no autorizadas. Esto requiere tiempo y esfuerzo colectivo; la vulneración sigue pendiente de verificación."},{"key":"observers","dp":-4,"cost":{"allies":1},"closes":[],"label":"Invitar a observadores y periodistas al territorio","sub":"1 Alianzas · proyecto −4","result":"Los observadores documentan los hechos, dificultando que las operaciones pasen inadvertidas. La vulneración sigue pendiente hasta que se resuelva efectivamente el acceso."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Esperar antes de responder","sub":"Recursos conservados · proyecto ±0","result":"En esta etapa, esperar tiene un costo elevado: las operaciones físicas pueden generar consecuencias irreversibles más rápido que los trámites."}],"debrief":"¿Puede ser libre el consentimiento cuando la maquinaria ya está en el territorio? ¿Cómo afectan las actividades preliminares al poder de negociación?"},{"id":6,"trap":"T08 · Todo está bajo control","title":"Peligro en el territorio","stage":"Durante el proyecto","intro":"La comunidad descubre que materiales peligrosos dejados durante la exploración han vuelto inseguras las rutas y zonas de recolección. La empresa afirma que el riesgo está controlado.","recognize":"Los riesgos minimizados pueden normalizarse. Quienes enfrentan un peligro impuesto reaccionan ante él en lugar de decidir libremente su futuro.","companyMoves":[{"key":"A","dp":8,"opens":["danger","access"],"label":"Continuar las operaciones: el riesgo está controlado","result":"La empresa continúa trabajando cerca de materiales peligrosos. Las personas ya no se sienten seguras en su territorio.","lesson":"T08: minimizar un incidente no hace aceptable un riesgo impuesto."},{"key":"B","dp":5,"opens":["danger","formal_info"],"label":"Negar el peligro y rechazar una inspección independiente","result":"La empresa afirma que la comunidad exagera, rechaza una inspección independiente y no aporta pruebas accesibles de seguridad.","lesson":"Rechazar la verificación independiente es una señal de alerta."},{"key":"C","dp":-6,"opens":[],"closesByCompany":["danger","access"],"label":"Suspender los trabajos y retirar materiales peligrosos bajo supervisión comunitaria","result":"En este resultado simulado se suspenden los trabajos y se retiran los materiales bajo supervisión comunitaria e independiente. El modelo considera subsanadas las vulneraciones pertinentes de seguridad y acceso; esto no demuestra consentimiento.","lesson":"Reducir la tensión de manera genuina exige eliminar el riesgo, no convencer a las personas afectadas de aceptarlo."}],"communityActions":[{"key":"court","dp":-8,"cost":{"law":1},"closes":["danger","access"],"label":"Solicitar una orden judicial de suspensión y reparación","sub":"1 Apoyo jurídico · proyecto −8 · impugna, si están pendientes: Peligro en el territorio; Acceso al territorio sin consentimiento","result":"La comunidad solicita una orden judicial para suspender las operaciones y eliminar el peligro. La eliminación efectiva debe verificarse por separado."},{"key":"removal","dp":-6,"cost":{"allies":1},"closes":["danger"],"label":"Exigir la retirada de materiales peligrosos bajo supervisión externa","sub":"1 Alianzas · proyecto −6 · impugna, si están pendientes: Peligro en el territorio","result":"Los observadores presionan para retirar los materiales. Esto no demuestra consentimiento al acceso ni confirma que la reparación haya concluido."},{"key":"block","dp":-8,"cost":{"support":1},"closes":["access"],"label":"Impedir colectivamente el acceso hasta eliminar el peligro","sub":"1 Movilización comunitaria · proyecto −8 · impugna, si están pendientes: Acceso al territorio sin consentimiento","result":"La comunidad impide nuevas operaciones hasta que se elimine el peligro. El proyecto se ralentiza, pero la vulneración sigue pendiente."},{"key":"fix","dp":-4,"cost":{"info":1},"closes":["formal_info"],"label":"Documentar las zonas peligrosas y exigir una inspección independiente","sub":"1 Información · proyecto −4 · impugna, si están pendientes: Entrega formal de información sin comprensión","result":"La comunidad documenta las zonas peligrosas y solicita verificación independiente. Se cuestiona la afirmación de seguridad, pero el peligro sigue sin resolverse."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Esperar antes de responder","sub":"Recursos conservados · proyecto ±0","result":"Esperar tiene un costo especialmente alto mientras persista el peligro."}],"debrief":"¿Puede ser libre el consentimiento cuando ya existe peligro? ¿Quién debe demostrar la seguridad y por qué?"}];
+const EPILOGUE="Este es un escenario ficticio compuesto, inspirado en patrones documentados de vulneraciones del CLPI. No tiene un desenlace histórico predeterminado. Debatan qué se necesitaría para restituir los derechos y permitir una decisión autónoma de la comunidad. No representa a una comunidad ni a una empresa real.";
+const MAX = 50, START = 25, WIN_AT = 10, CRISIS_AT = 42;
+const DRIFT_BASE = 2, DRIFT_PER_VIOLATION = 1;
+
+let S = null;
+
+function newState(){
+  return {
+    project: START,
+    res: { law:3, info:3, allies:3, support:3 },
+    violations: new Set(["decision_before"]), // концессия уже выдана
+    storyIdx: 0,
+    phase: "start",           // start | story | companyResult | community | communityResult | summary | final
+    chosenCompany: null,
+    chosenAction: null,
+    lastDelta: 0,
+    driftApplied: 0,
+    finalReason: null,        // "win" | "loss" | "stop"
+    log: [],
+    challenged: new Set(),
+    visited: new Set(),
+    decision: null,
+  };
+}
+
+function clampProject(){ S.project = Math.max(0, Math.min(MAX, S.project)); }
+
+function addLog(who, text, dp){
+  S.log.push({ round: S.storyIdx + 1, who, text, dp: dp||0 });
+  renderLog();
+}
+
+function applyDelta(dp){
+  const before = S.project;
+  S.project += dp;
+  clampProject();
+  S.lastDelta = S.project - before;
+}
+
+function story(){ return STORIES[S.storyIdx]; }
+
+/* ---------- переходы ---------- */
+function startGame(){
+  S = newState();
+  addLog("system", "Inicio de la sesión. Concesión otorgada sin consulta: el proyecto ya está en 25/50.", 0);
+  S.phase = "start";
+  render();
+}
+
+function goStory(idx){
+  if (!Number.isInteger(idx) || idx < 0 || idx >= STORIES.length) return;
+  if (S.phase === "final" || S.visited.has(idx)) return;
+  S.storyIdx = idx;
+  S.phase = "story";
+  S.chosenCompany = null; S.chosenAction = null;
+  // инерция проекта — начиная со 2-й истории
+  if (idx > 0 && !S.visited.has(idx)){
+    const drift = DRIFT_BASE + DRIFT_PER_VIOLATION * S.violations.size;
+    applyDelta(drift);
+    S.driftApplied = S.lastDelta;
+    addLog("system", `Inercia del proyecto: +${DRIFT_BASE} de base, +${DRIFT_PER_VIOLATION}×${S.violations.size} por vulneraciones pendientes.`, S.lastDelta);
+  } else {
+    S.driftApplied = 0; S.lastDelta = 0;
+  }
+  S.visited.add(idx);
+  render();
+}
+
+function chooseCompany(move){
+  if (S.phase !== "story" || !story().companyMoves.includes(move)) return;
+  S.chosenCompany = move;
+  applyDelta(move.dp);
+  (move.opens||[]).forEach(v => { S.violations.add(v); S.challenged.delete(v); });
+  (move.closesByCompany||[]).forEach(v => { S.violations.delete(v); S.challenged.delete(v); });
+  addLog("company", `${story().trap.split("·")[0].trim()} — acción ${move.key}: ${move.label}`, S.lastDelta);
+  S.phase = "companyResult";
+  render();
+}
+
+function chooseAction(act){
+  if (S.phase !== "community" || !story().communityActions.includes(act)) return;
+  const affordable = Object.entries(act.cost||{}).every(([r,c]) => S.res[r] >= c);
+  if (!affordable) return;
+  S.chosenAction = act;
+  Object.entries(act.cost||{}).forEach(([r,c]) => S.res[r] -= c);
+  applyDelta(act.dp);
+  (act.closes||[]).forEach(v => { if (S.violations.has(v)) S.challenged.add(v); });
+  addLog("community", act.label, S.lastDelta);
+  S.phase = "communityResult";
+  render();
+}
+
+function goSummary(){
+  if(S.phase !== "communityResult") return;
+  if (S.project >= MAX){ return goFinal("loss"); }
+  if (S.project <= WIN_AT){ return goFinal("win"); }
+  S.phase = "summary";
+  render();
+}
+
+function goFinal(reason){
+  if(S.phase === "final") return;
+  S.finalReason = reason;
+  S.phase = "final";
+  addLog("system", reason === "win" ? "Fin: retroceso del proyecto; la restitución de derechos se evalúa por separado."
+        : reason === "loss" ? "Fin: punto de no retorno — 50/50."
+        : "Fin: sesión terminada para la reflexión.", 0);
+  render();
+}
+
+function nextStory(){
+  if(S.phase !== "summary") return;
+  if (S.storyIdx + 1 >= STORIES.length) return goFinal("stop");
+  goStory(S.storyIdx + 1);
+}
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+const $dash = document.getElementById("dash");
+const $main = document.getElementById("main");
+const $log  = document.getElementById("log");
+
+const ICONS = {
+  law: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5 21h14M12 6l-6 4h12l-6-4z"/><path d="M6 10l-2.5 5a3 3 0 0 0 5 0L6 10zM18 10l-2.5 5a3 3 0 0 0 5 0L18 10z"/></svg>`,
+  info: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>`,
+  allies: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg>`,
+  support: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>`,
+};
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function renderDash(){
+  const pct = (S.project / MAX) * 100;
+  const vios = [...S.violations];
+  const deltaTxt = S.lastDelta > 0 ? `+${S.lastDelta}` : (S.lastDelta < 0 ? `${S.lastDelta}` : "");
+  $dash.innerHTML = `
+  <div class="dash-inner">
+    <div class="gauge-head">
+      <span class="glabel">Avance del proyecto</span>
+      <span>
+        <span class="gval">${S.project}<span class="of"> / ${MAX}</span></span>
+        <span class="gdelta ${S.lastDelta>0?"up":"down"} ${deltaTxt?"show":""}">${deltaTxt}</span>
+      </span>
+    </div>
+    <div class="gauge" role="img" aria-label="Proyecto: ${S.project} de ${MAX}">
+      <div class="zone safe"></div><div class="zone hot"></div>
+      ${[10,20,30,40].map(t=>`<div class="tick" style="left:${t/MAX*100}%"></div>`).join("")}
+      <div class="fill" style="width:${pct}%"></div>
+      <div class="marker" style="left:calc(${pct}% - 2px)"></div>
+    </div>
+    <div class="gauge-legend">
+      <span class="start">≤ ${WIN_AT} — retroceso del proyecto; derechos evaluados por separado</span>
+      <span class="end">${MAX} — punto de no retorno</span>
+    </div>
+    ${S.project >= MAX && S.phase !== "final" ? `<div class="crisis">⚠ Proyecto en ${MAX}: si la comunidad no logra reducir su avance ahora, la sesión termina en el punto de no retorno</div>` : (S.project >= CRISIS_AT ? `<div class="crisis">⚠ Crisis: el proyecto se acerca al punto de no retorno</div>` : "")}
+    <div class="dash-row">
+      ${Object.entries(RESOURCES).map(([k,r])=>`
+        <div class="res ${S.res[k]===0?"drained":""}" title="${r.hint}">
+          ${ICONS[k]}
+          <div>
+            <div class="rname">${r.label}</div>
+            <div class="rpips">${[1,2,3].map(i=>`<span class="pip ${S.res[k]>=i?"":"off"}"></span>`).join("")}</div>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="vio-strip">
+      <div class="vhead">Vulneraciones pendientes <span class="vcount">${vios.length}</span>
+        <span style="color:var(--paper-faint);text-transform:none;letter-spacing:0">· cada una suma +${DRIFT_PER_VIOLATION} al inicio de una ronda</span>
+      </div>
+      ${vios.length
+        ? `<div class="vio-tags">${vios.map(v=>`<span class="vio-tag" title="${VIOLATIONS[v].principle}">${VIOLATIONS[v].label}${S.challenged.has(v)?" · impugnada":""}</span>`).join("")}</div>`
+        : `<div class="vio-none">No hay vulneraciones pendientes</div>`}
+    </div>
+  </div>`;
+}
+
+function effLines(dp, opens, closes){
+  let h = "";
+  if (dp > 0) h += `<div class="eff up"><span class="esign">+${dp}</span><span class="edesc">el proyecto avanzó</span></div>`;
+  if (dp < 0) h += `<div class="eff down"><span class="esign">${dp}</span><span class="edesc">el proyecto retrocedió</span></div>`;
+  if (dp === 0) h += `<div class="eff"><span class="esign">±0</span><span class="edesc">el avance del proyecto no cambió</span></div>`;
+  (opens||[]).forEach(v => h += `<div class="eff vio-open"><span class="esign">⚑</span><span class="edesc">vulneración registrada: <b style="color:var(--kapok)">${VIOLATIONS[v].label}</b></span></div>`);
+  (closes||[]).forEach(v => h += `<div class="eff vio-close"><span class="esign">✓</span><span class="edesc">vulneración subsanada: ${VIOLATIONS[v].label}</span></div>`);
+  return `<div class="effects">${h}</div>`;
+}
+
+function renderMain(){
+  const st = story();
+  let h = "";
+
+  if (S.phase === "start"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow">Introducción <span class="stage">· antes de la sesión</span></div>
+      <h2>Ustedes representan a la comunidad Valle del Río</h2>
+      <p>El Estado otorgó una concesión minera en su territorio ancestral sin consulta previa. La simulación comienza con un avance de <b>${START} de ${MAX}</b> y una vulneración pendiente.</p>
+      <div class="recognize"><b>Objetivo de la comunidad</b>
+      Evitar que el proyecto llegue al punto de no retorno (${MAX}) y, si es posible, reducir su avance a ${WIN_AT} o menos. La restitución de derechos y el CLPI se evalúan por separado.</div>
+      <p class="dim"><b>Cómo funciona una ronda.</b> Desde la segunda ronda, la inercia suma +${DRIFT_BASE}, más +${DRIFT_PER_VIOLATION} por cada vulneración pendiente. La empresa actúa primero y luego responde la comunidad con recursos limitados. Disponen de tres unidades de cada uno de los cuatro recursos para toda la sesión.</p>
+      <p class="dim"><b>Roles en línea.</b> La persona facilitadora dirige la simulación y representa a la empresa o asigna ese papel a parte del grupo. La comunidad delibera y vota su respuesta.</p>
+      <div class="nav-btns">
+        <button class="btn primary" onclick="goStory(0)">Iniciar sesión</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "story"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow">${st.trap} <span class="stage">· ${st.stage} · ronda ${S.storyIdx+1} de ${STORIES.length}</span></div>
+      <h2>${st.title}</h2>
+      ${S.driftApplied ? `<div class="drift-note">⏱ Inercia del proyecto: <b>+${S.driftApplied}</b> — el tiempo favorece a la empresa${S.violations.size ? ` (vulneraciones pendientes: ${S.violations.size})` : ""}</div>` : ""}
+      <p>${st.intro}</p>
+      <div class="recognize"><b>Qué identificar</b>${st.recognize}</div>
+      <div class="choices">
+        <h3><span class="actor-tag company">Acción de la empresa</span></h3>
+        ${st.companyMoves.map((m,i)=>`
+          <button class="choice company" onclick="chooseCompany(story().companyMoves[${i}])">
+            <span class="cbadge">${m.key}</span>
+            <span class="ctext"><span class="clabel">${m.label}</span></span>
+            <span class="cdp ${m.dp>0?"up":"down"}">${m.dp>0?"+"+m.dp:m.dp}</span>
+          </button>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "companyResult"){
+    const m = S.chosenCompany;
+    h = `
+    <div class="scene">
+      <div class="eyebrow"><span class="actor-tag company">Empresa · acción ${m.key}</span></div>
+      <h2>${m.label}</h2>
+      <p>${m.result}</p>
+      ${effLines(S.lastDelta, m.opens, m.closesByCompany)}
+      ${m.lesson ? `<div class="lesson"><b>Cómo funciona la trampa</b>${m.lesson}</div>` : ""}
+      <div class="nav-btns">
+        <button class="btn primary" onclick="S.phase='community';render()">Respuesta de la comunidad →</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "community"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow"><span class="actor-tag community">Acción de la comunidad</span> <span class="stage">· ronda ${S.storyIdx+1}</span></div>
+      <h2>¿Cómo responde la comunidad?</h2>
+      <p class="dim">Debatan las opciones. Las respuestas contundentes consumen recursos que deben durar toda la sesión.</p>
+      <div class="choices">
+        ${story().communityActions.map((a,i)=>{
+          const afford = Object.entries(a.cost||{}).every(([r,c]) => S.res[r] >= c);
+          return `
+          <button class="choice community ${afford?"":"disabled"}" ${afford?`onclick="chooseAction(story().communityActions[${i}])"`:`aria-disabled="true" title="Recursos insuficientes"`}>
+            <span class="cbadge">${i+1}</span>
+            <span class="ctext">
+              <span class="clabel">${a.label}</span>
+              <span class="csub">${a.sub}${afford?"":" · ✕ recursos insuficientes"}</span>
+            </span>
+            <span class="cdp">${a.dp<0?a.dp:"±0"}</span>
+          </button>`;}).join("")}
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "communityResult"){
+    const a = S.chosenAction;
+    h = `
+    <div class="scene">
+      <div class="eyebrow"><span class="actor-tag community">Comunidad</span></div>
+      <h2>${a.label}</h2>
+      <p>${a.result}</p>
+      ${effLines(S.lastDelta, [], []) + `<p class="dim">Impugnadas (no subsanadas): ${(a.closes||[]).filter(v=>S.challenged.has(v)).map(v=>VIOLATIONS[v].label).join(", ") || "—"}</p>`}
+      ${Object.keys(a.cost||{}).length ? `<p class="dim">Recursos utilizados: ${Object.entries(a.cost).map(([r,c])=>`${c} ${RESOURCES[r].label}`).join(", ")}.</p>` : ""}
+      <div class="nav-btns">
+        <button class="btn primary" onclick="goSummary()">Resumen de la ronda →</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "summary"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow">Resumen de la ronda ${S.storyIdx+1} <span class="stage">· ${story().trap}</span></div>
+      <h2>Situación actual</h2>
+      <p class="dim">El panel muestra el avance, los recursos y las vulneraciones pendientes. Cada vulneración pendiente suma +${DRIFT_PER_VIOLATION} al inicio de la siguiente ronda.</p>
+      <div class="debrief-q"><b>Pregunta para debatir</b><p>${story().debrief}</p></div>
+      <div class="nav-btns">
+        ${S.storyIdx + 1 < STORIES.length
+          ? `<button class="btn primary" onclick="nextStory()">Situación ${S.storyIdx+2}: ${STORIES[S.storyIdx+1].title} →</button>`
+          : `<button class="btn primary" onclick="goFinal('stop')">Ver resultado final →</button>`}
+        <button class="btn ghost" onclick="goFinal('stop')">Terminar la sesión y reflexionar</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "final"){
+    const v = S.violations.size;
+    let verdict, cls;
+    if (S.finalReason === "loss"){
+      cls = "loss";
+      verdict = "Point of no return. The el proyecto avanzó faster than the community could address violations. Negotiations no longer determine the simulated outcome.";
+    } else if (S.finalReason === "win"){
+      cls = "win";
+      verdict = "El proyecto retrocedió. La comunidad logró una pausa. Esto no acredita la restitución de derechos ni el CLPI: las vulneraciones pendientes deben subsanarse.";
+    } else {
+      cls = "mid";
+      verdict = "El proceso sigue en disputa. El proyecto no llegó al punto de no retorno ni retrocedió lo suficiente. Las vulneraciones pendientes deben evaluarse por separado de la decisión comunitaria.";
+    }
+    let quality;
+    if (v === 0) quality = "No quedan vulneraciones pendientes en el modelo. Esto no acredita el CLPI.";
+    else if (v === 1) quality = "Queda una vulneración pendiente. El proceso sigue en disputa; la reparación requiere verificación.";
+    else if (v <= 3) quality = "Quedan varias vulneraciones. El procedimiento formal puede continuar, pero la integridad del consentimiento está en duda.";
+    else quality = "Quedan numerosas vulneraciones. Persisten obstáculos graves para una decisión libre e informada.";
+
+    h = `
+    <div class="scene">
+      <div class="eyebrow">Resultado de la sesión</div>
+      <h2>Avance del proyecto: ${S.project} / ${MAX}</h2>
+      <div class="verdict ${cls}">${verdict}</div>
+      <ul class="final-list">
+        <li><span>Vulneraciones pendientes</span><b style="color:var(--kapok)">${v}</b></li>
+        ${[...S.violations].map(x=>`<li><span style="color:var(--paper-dim)">— ${VIOLATIONS[x].label}</span><span style="color:var(--paper-faint)">${VIOLATIONS[x].principle}</span></li>`).join("")}
+        <li><span>Recursos restantes</span><span>${Object.entries(RESOURCES).map(([k,r])=>`${r.label} ${S.res[k]}`).join(" · ")}</span></li>
+      </ul>
+      <div class="lesson"><b>Integridad del proceso</b>${quality}</div>
+      <div class="debrief-q"><b>Decisión autónoma de la comunidad (no constituye certificación jurídica del CLPI)</b>
+      ${S.decision ? '<p>'+({consent:"Consentimiento",conditional:"Consentimientoimiento condicionado",refusal:"No otorgar el consentimiento",defer:"Decisión aplazada"}[S.decision])+'</p>' : '<div class="nav-btns"><button class="btn" onclick="recordDecision(\'consent\')">Consentimiento</button><button class="btn" onclick="recordDecision(\'conditional\')">Consentimientoimiento condicionado</button><button class="btn" onclick="recordDecision(\'refusal\')">No otorgar el consentimiento</button><button class="btn" onclick="recordDecision(\'defer\')">Aplazar la decisión</button></div>'}
+      ${S.violations.size ? '<p class="dim">Las vulneraciones siguen pendientes independientemente de la decisión.</p>' : ''}
+      </div>
+      <div class="debrief-q"><b>Preguntas para la reflexión final</b>
+        <ol class="debrief">
+          <li>¿En qué momento dejó de ser libre el proceso?</li>
+          <li>¿Qué impulsó más el avance: las acciones de la empresa o las vulneraciones pendientes?</li>
+          <li>¿Dónde faltaron recursos? ¿Qué decisiones tomarían de otra manera?</li>
+          <li>¿Qué vulneraciones siguen pendientes y por qué?</li>
+          <li>¿Se obtuvo realmente el consentimiento o se trató como algo que debía extraerse?</li>
+        </ol>
+      </div>
+      <div class="epilogue"><b>Reflexión sobre el escenario</b><p>${EPILOGUE}</p></div>
+      <div class="nav-btns">
+        <button class="btn primary" onclick="if(confirm('¿Reiniciar?'))startGame()">Reiniciar sesión</button>
+        <button class="btn ghost" onclick="exportGame()">Exportar registro de sesión (JSON)</button>
+      </div>
+    </div>`;
+  }
+
+  $main.innerHTML = h;
+  if (S.phase !== "start") window.scrollTo({top: 0});
+}
+
+function renderLog(){
+  if (!S) return;
+  $log.innerHTML = S.log.length
+    ? [...S.log].reverse().map(l=>`
+      <div class="lrow">
+        <span class="lround">${l.round}</span>
+        <span class="lwho ${l.who}">${l.who==="company"?"Empresa":l.who==="community"?"Comunidad":"Sistema"}</span>
+        <span class="ltext">${esc(l.text)}</span>
+        <span class="ldp ${l.dp>0?"up":l.dp<0?"down":""}">${l.dp>0?"+"+l.dp:l.dp<0?l.dp:""}</span>
+      </div>`).join("")
+    : `<div class="lrow"><span class="ltext">Todavía no hay registros.</span></div>`;
+}
+
+/* ---------- панель фасилитатора ---------- */
+const $fac = document.getElementById("fac");
+document.getElementById("facFab").addEventListener("click", ()=>{
+  $fac.classList.toggle("open");
+  if ($fac.classList.contains("open")) renderFac();
+});
+
+function facAdj(what, d){
+  if(S.phase === "final") return;
+  if (what === "project"){ applyDelta(d); addLog("system", `Facilitación: proyecto ${S.lastDelta>0?"+":""}${S.lastDelta}.`, S.lastDelta); }
+  else if (Object.hasOwn(RESOURCES,what)) { const old=S.res[what]; S.res[what] = Math.max(0, Math.min(3, old + d)); addLog("system", `Facilitación: ${RESOURCES[what].label} ${old} → ${S.res[what]}`,0); }
+  render(); renderFac();
+}
+function facVio(key, on){
+  if(S.phase === "final") return;
+  if (!Object.hasOwn(VIOLATIONS,key)) return;
+  if (!on && !confirm("¿Se ha verificado que la vulneración fue subsanada?")) { renderFac(); return; }
+  on ? S.violations.add(key) : S.violations.delete(key);
+  S.challenged.delete(key);
+  addLog("system", `Facilitación: ${VIOLATIONS[key].label} — ${on?"registrada":"subsanada"}`,0);
+  render(); renderFac();
+}
+function facJump(i){ if(S.phase === "final" || i <= S.storyIdx || S.visited.has(i) || !confirm("¿Pasar a una nueva situación?")) return; goStory(i); renderFac(); }
+
+function renderFac(){
+  $fac.innerHTML = `
+    <h4>Panel de facilitación</h4>
+    <div class="fsec">
+      <div class="flabel">Avance del proyecto: ${S.project}</div>
+      <div class="frow">
+        <button class="fbtn" onclick="facAdj('project',-5)">−5</button>
+        <button class="fbtn" onclick="facAdj('project',-1)">−1</button>
+        <button class="fbtn" onclick="facAdj('project',1)">+1</button>
+        <button class="fbtn" onclick="facAdj('project',5)">+5</button>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="flabel">Recursos</div>
+      ${Object.entries(RESOURCES).map(([k,r])=>`
+        <div class="frow"><span class="fname">${r.label}: ${S.res[k]}</span>
+          <button class="fbtn" onclick="facAdj('${k}',-1)">−</button>
+          <button class="fbtn" onclick="facAdj('${k}',1)">+</button>
+        </div>`).join("")}
+    </div>
+    <div class="fsec">
+      <div class="flabel">Vulneraciones</div>
+      ${Object.entries(VIOLATIONS).map(([k,v])=>`
+        <label class="vtoggle"><input type="checkbox" ${S.violations.has(k)?"checked":""} onchange="facVio('${k}', this.checked)"> ${v.label}</label>`).join("")}
+    </div>
+    <div class="fsec">
+      <div class="flabel">Navegación</div>
+      <div class="frow">
+        ${STORIES.map((s,i)=>`<button class="fbtn" title="${s.title}" onclick="facJump(${i})">R${i+1}</button>`).join("")}
+        <button class="fbtn" onclick="goFinal('stop');renderFac()">Finalizar</button>
+        <button class="fbtn" style="border-color:rgba(224,83,47,.6);color:var(--achiote-soft)" onclick="if(confirm('¿Reiniciar la sesión?')){startGame();renderFac()}">Reiniciar</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- журнал: показать/скрыть ---------- */
+document.getElementById("logToggle").addEventListener("click", function(){
+  const open = !$log.hidden;
+  $log.hidden = open;
+  this.setAttribute("aria-expanded", String(!open));
+  this.textContent = (open ? "▸" : "▾") + " Registro de sesión (para la reflexión)";
+});
+
+const SAVE_KEY="tamaani-meridian-v09-es";
+function snapshot(){ return {...S,violations:[...S.violations],challenged:[...S.challenged],visited:[...S.visited]}; }
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){console.warn("No se pudo guardar",e);}}
+function exportGame(){const blob=new Blob([JSON.stringify({version:"0.9",scenario:"meridian",...snapshot()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="tamaani-session.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function recordDecision(value){if(S.phase!=="final" || S.decision || !["consent","conditional","refusal","defer"].includes(value))return;S.decision=value;addLog("community","Decisión final: "+value,0);render();}
+function render(){ renderDash(); renderMain(); renderLog(); saveGame(); }
+function restoreGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const x=JSON.parse(raw);if(!Array.isArray(x.visited)||!Array.isArray(x.challenged)||!Array.isArray(x.violations)||!STORIES[x.storyIdx])return false;S={...x,violations:new Set(x.violations),challenged:new Set(x.challenged),visited:new Set(x.visited)};render();return true;}catch(e){return false;}}
+if(!restoreGame())startGame();
+</script>
+</body>
+</html>
