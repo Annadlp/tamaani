@@ -638,7 +638,7 @@ function renderMain(){
     let verdict, cls;
     if (S.finalReason === "loss"){
       cls = "loss";
-      verdict = "Point of no return. The el proyecto avanzó faster than the community could address violations. Negotiations no longer determine the simulated outcome.";
+      verdict = "Punto de no retorno. El proyecto avanzó más rápido de lo que la comunidad pudo responder a las vulneraciones. La negociación ya no determina el resultado simulado.";
     } else if (S.finalReason === "win"){
       cls = "win";
       verdict = "El proyecto retrocedió. La comunidad logró una pausa. Esto no acredita la restitución de derechos ni el CLPI: las vulneraciones pendientes deben subsanarse.";
@@ -664,7 +664,7 @@ function renderMain(){
       </ul>
       <div class="lesson"><b>Integridad del proceso</b>${quality}</div>
       <div class="debrief-q"><b>Decisión autónoma de la comunidad (no constituye certificación jurídica del CLPI)</b>
-      ${S.decision ? '<p>'+({consent:"Consentimiento",conditional:"Consentimientoimiento condicionado",refusal:"No otorgar el consentimiento",defer:"Decisión aplazada"}[S.decision])+'</p>' : '<div class="nav-btns"><button class="btn" onclick="recordDecision(\'consent\')">Consentimiento</button><button class="btn" onclick="recordDecision(\'conditional\')">Consentimientoimiento condicionado</button><button class="btn" onclick="recordDecision(\'refusal\')">No otorgar el consentimiento</button><button class="btn" onclick="recordDecision(\'defer\')">Aplazar la decisión</button></div>'}
+      ${S.decision ? '<p>'+({consent:"Consentimiento",conditional:"Consentimiento condicionado",refusal:"No otorgar el consentimiento",defer:"Decisión aplazada"}[S.decision])+'</p>' : '<div class="nav-btns"><button class="btn" onclick="recordDecision(\'consent\')">Consentimiento</button><button class="btn" onclick="recordDecision(\'conditional\')">Consentimiento condicionado</button><button class="btn" onclick="recordDecision(\'refusal\')">No otorgar el consentimiento</button><button class="btn" onclick="recordDecision(\'defer\')">Aplazar la decisión</button></div>'}
       ${S.violations.size ? '<p class="dim">Las vulneraciones siguen pendientes independientemente de la decisión.</p>' : ''}
       </div>
       <div class="debrief-q"><b>Preguntas para la reflexión final</b>
@@ -772,7 +772,7 @@ const SAVE_KEY="tamaani-meridian-v09-es";
 function snapshot(){ return {...S,violations:[...S.violations],challenged:[...S.challenged],visited:[...S.visited]}; }
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){console.warn("No se pudo guardar",e);}}
 function exportGame(){const blob=new Blob([JSON.stringify({version:"0.9",scenario:"meridian",...snapshot()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="tamaani-session.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function recordDecision(value){if(S.phase!=="final" || S.decision || !["consent","conditional","refusal","defer"].includes(value))return;S.decision=value;addLog("community","Decisión final: "+value,0);render();}
+function recordDecision(value){if(S.phase!=="final" || S.decision || !["consent","conditional","refusal","defer"].includes(value))return;S.decision=value;addLog("community","Decisión final: "+({consent:"Consentimiento",conditional:"Consentimiento condicionado",refusal:"No otorgar el consentimiento",defer:"Decisión aplazada"}[value]),0);render();}
 function render(){ renderDash(); renderMain(); renderLog(); saveGame(); }
 function restoreGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const x=JSON.parse(raw);if(!Array.isArray(x.visited)||!Array.isArray(x.challenged)||!Array.isArray(x.violations)||!STORIES[x.storyIdx])return false;S={...x,violations:new Set(x.violations),challenged:new Set(x.challenged),visited:new Set(x.visited)};render();return true;}catch(e){return false;}}
 if(!restoreGame())startGame();
