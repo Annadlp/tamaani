@@ -1,9 +1,9 @@
 :root {
     --ink: #101b32; --ink-soft: #223653; --ink-muted: #435574; --ink-faint: #697b99;
-    --paper: #f7faff; --paper-dark: #e8f1ff; --paper-darker: #c9dbf4;
-    --rust: #d32655; --rust-light: #fa426c; --rust-pale: #ffe1eb;
-    --earth: #173c77; --earth-mid: #285ba2;
-    --gold: #ffb11b; --gold-pale: #fff0bf;
+    --paper: #fafaff; --paper-dark: #eef0fc; --paper-darker: #d7d9ef;
+    --rust: #a83d26; --rust-light: #f15a30; --rust-pale: #ffe9df;
+    --earth: #343a82; --earth-mid: #4950a2;
+    --gold: #e8b44b; --gold-pale: #fff0cf;
     --serif: 'Space Grotesk', 'Arial', sans-serif;
     --mono: 'IBM Plex Mono', monospace;
     --sans: 'DM Sans', system-ui, sans-serif;
