@@ -426,7 +426,7 @@ const STORIES = [
       {
         key: "court", dp: -8, cost: { law: 1 }, closes: ["decision_before", "postponed"],
         label: "Оспорить концессию юридически",
-        sub: "1 Право · проект −8 · закрывает нарушения процедуры",
+        sub: "1 Право · проект −8 · оспаривает нарушения процедуры",
         result: `Община подаёт жалобу: концессия на родовой территории выдана без
           консультации, что нарушает Конвенцию МОТ №169 и конституцию. Логика
           «сначала проект — потом разговор» юридически остановлена.`,
@@ -434,7 +434,7 @@ const STORIES = [
       {
         key: "docs", dp: -4, cost: { info: 1 }, closes: ["postponed"],
         label: "Запросить контракт и документы по Блоку 23",
-        sub: "1 Информация · проект −4 · закрывает «консультации отложены»",
+        sub: "1 Информация · проект −4 · оспаривает «консультации отложены»",
         result: `Община официально требует текст контракта, карты блока и график работ.
           Отговорка «объясним позже» больше не работает. Но сама концессия,
           выданная без консультаций, этим не отменяется.`,
@@ -501,7 +501,7 @@ const STORIES = [
       {
         key: "separate", dp: -5, cost: { support: 1 }, closes: ["benefits"],
         label: "Собрание: отделить выгоды от согласия",
-        sub: "1 Община · проект −5 · закрывает «выгоды вместо согласия»",
+        sub: "1 Община · проект −5 · оспаривает «выгоды вместо согласия»",
         result: `Собрание фиксирует: рабочие места, моторы и медпомощь могут обсуждаться —
           но отдельно и только после решения о согласии. Подарки не считаются ответом
           на вопрос, который общине не задали.`,
@@ -509,7 +509,7 @@ const STORIES = [
       {
         key: "mandate", dp: -5, cost: { support: 1 }, closes: ["bad_rep"],
         label: "Проверить мандат «подписавших» и отозвать полномочия",
-        sub: "1 Община · проект −5 · закрывает «сомнительное представительство»",
+        sub: "1 Община · проект −5 · оспаривает «сомнительное представительство»",
         result: `Община публично проверяет: имели ли подписавшие право говорить от имени
           Сараяку. Собрание подтверждает — не имели. Компании официально сообщают,
           с кем и в каком порядке ведутся переговоры.`,
@@ -517,7 +517,7 @@ const STORIES = [
       {
         key: "court", dp: -8, cost: { law: 1 }, closes: ["bad_rep"],
         label: "Оспорить «соглашения» с отдельными лицами юридически",
-        sub: "1 Право · проект −8 · закрывает «сомнительное представительство»",
+        sub: "1 Право · проект −8 · оспаривает «сомнительное представительство»",
         result: `Юристы общины оспаривают силу индивидуальных подписей: решение
           о родовой территории принимает только община в своей процедуре.
           «Соглашения» теряют вес как доказательство поддержки.`,
@@ -582,14 +582,14 @@ const STORIES = [
       {
         key: "translate", dp: -4, cost: { info: 1 }, closes: ["formal_info"],
         label: "Потребовать перевод и разъяснение простым языком",
-        sub: "1 Информация · проект −4 · закрывает «формальную информацию»",
+        sub: "1 Информация · проект −4 · оспаривает «формальную информацию»",
         result: `Община официально заявляет: консультация не состоялась, пока материалы
           не переведены и не объяснены. Протокол «документы переданы» оспорен.`,
       },
       {
         key: "expert", dp: -10, cost: { info: 2 }, closes: ["formal_info", "postponed"],
         label: "Заказать независимую экспертизу проекта",
-        sub: "2 Информация · проект −10 · закрывает оба информационных нарушения",
+        sub: "2 Информация · проект −10 · оспаривает оба информационных нарушения",
         result: `Независимые эксперты разбирают оценку воздействия и находят,
           о чём документ умалчивает: маршруты сейсмолиний через охотничьи угодья,
           риски для воды. Теперь у общины есть собственная картина проекта —
@@ -606,7 +606,7 @@ const STORIES = [
       {
         key: "court", dp: -5, cost: { law: 1 }, closes: ["postponed"],
         label: "Оспорить график консультаций юридически",
-        sub: "1 Право · проект −5 · закрывает «консультации отложены/ускорены»",
+        sub: "1 Право · проект −5 · оспаривает «консультации отложены/ускорены»",
         result: `Юристы добиваются: этапы консультации не могут назначаться раньше,
           чем община реально поняла материалы. Темп перестаёт диктовать компания.`,
       },
@@ -661,7 +661,7 @@ const STORIES = [
       {
         key: "assembly", dp: -5, cost: { support: 1 }, closes: ["bad_rep"],
         label: "Общее собрание: подтвердить, у кого мандат",
-        sub: "1 Община · проект −5 · закрывает «сомнительное представительство»",
+        sub: "1 Община · проект −5 · оспаривает «сомнительное представительство»",
         result: `Собрание Сараяку публично подтверждает: от имени народа говорит
           только уполномоченный совет по решению собрания. Отдельные лидеры
           не могут заменить это решение. Если «протокол поддержки» уже ушёл
@@ -670,7 +670,7 @@ const STORIES = [
       {
         key: "court", dp: -8, cost: { law: 1 }, closes: ["bad_rep", "fake_community"],
         label: "Оспорить представительство и «протокол» юридически",
-        sub: "1 Право · проект −8 · закрывает оба нарушения представительства",
+        sub: "1 Право · проект −8 · оспаривает оба нарушения представительства",
         result: `Община оспаривает и полномочия «удобных лидеров», и юридическую силу
           протокола, поданного государству. Спорные бумаги перестают считаться
           доказательством согласия.`,
@@ -686,7 +686,7 @@ const STORIES = [
       {
         key: "allies", dp: -4, cost: { allies: 1 }, closes: ["fake_community"],
         label: "Публично разобрать «подмену общины» с союзниками",
-        sub: "1 Союзники · проект −4 · закрывает «подмену общины»",
+        sub: "1 Союзники · проект −4 · оспаривает «подмену общины»",
         result: `НПО и медиа документируют, как собирались подписи и кто именно
           «поддержал» проект. Публичный разбор лишает протокол убедительности
           для государства и инвесторов.`,
@@ -741,7 +741,7 @@ const STORIES = [
       {
         key: "court", dp: -8, cost: { law: 1 }, closes: ["access"],
         label: "Добиться запрета работ (обеспечительные меры)",
-        sub: "1 Право · проект −8 · закрывает «доступ без согласия»",
+        sub: "1 Право · проект −8 · оспаривает «доступ без согласия»",
         result: `Община добивается обеспечительных мер: работы на территории
           остановлены, доступ без согласия признан недопустимым. В реальном деле
           Межамериканская комиссия предписала такие меры Эквадору в 2003 году.`,
@@ -749,7 +749,7 @@ const STORIES = [
       {
         key: "refuse", dp: -8, cost: { support: 1 }, closes: ["access"],
         label: "«Мирные лагеря»: коллективный отказ пропустить работы",
-        sub: "1 Община · проект −8 · закрывает «доступ без согласия»",
+        sub: "1 Община · проект −8 · оспаривает «доступ без согласия»",
         result: `Сараяку объявляет «чрезвычайное положение общины»: смены дежурных
           выходят на тропы и не допускают продолжения работ. Жизнь общины
           на месяцы подчинена защите территории — это цена такого ответа.`,
@@ -813,7 +813,7 @@ const STORIES = [
       {
         key: "court", dp: -8, cost: { law: 1 }, closes: ["danger", "access"],
         label: "Судебный запрет работ и требование обезвредить территорию",
-        sub: "1 Право · проект −8 · закрывает «опасность» и «доступ»",
+        sub: "1 Право · проект −8 · оспаривает «опасность» и «доступ»",
         result: `Община добивается запрета работ и обязательства обезвредить
           территорию. В реальном деле именно взрывчатка стала одним из центральных
           фактов в Межамериканском суде — Эквадор обязали её изъять.`,
@@ -821,7 +821,7 @@ const STORIES = [
       {
         key: "removal", dp: -6, cost: { allies: 1 }, closes: ["danger"],
         label: "Требовать удаления взрывчатки под внешним наблюдением",
-        sub: "1 Союзники · проект −6 · закрывает «опасность на территории»",
+        sub: "1 Союзники · проект −6 · оспаривает «опасность на территории»",
         result: `Под давлением наблюдателей начинается изъятие опасных материалов.
           Но само по себе это не значит, что компания получила согласие на доступ —
           если доступ был открыт как нарушение, он остаётся.`,
@@ -837,7 +837,7 @@ const STORIES = [
       {
         key: "fix", dp: -4, cost: { info: 1 }, closes: ["formal_info"],
         label: "Зафиксировать опасные места, потребовать независимую проверку",
-        sub: "1 Информация · проект −4 · закрывает «формальную информацию»",
+        sub: "1 Информация · проект −4 · оспаривает «формальную информацию»",
         result: `Община картирует места закладки, собирает свидетельства и требует
           независимой проверки. Заявление «риск контролируется» опровергнуто фактами.
           Сама опасность при этом ещё не устранена.`,
@@ -915,15 +915,16 @@ function startGame(){
 
 function goStory(idx){
   if (!Number.isInteger(idx) || idx < 0 || idx >= STORIES.length) return;
+  if (S.phase === "final" || S.visited.has(idx)) return;
   S.storyIdx = idx;
   S.phase = "story";
   S.chosenCompany = null; S.chosenAction = null;
   // инерция проекта — начиная со 2-й истории
   if (idx > 0 && !S.visited.has(idx)){
     const drift = DRIFT_BASE + DRIFT_PER_VIOLATION * S.violations.size;
-    S.driftApplied = drift;
     applyDelta(drift);
-    addLog("system", `Инерция проекта: +${DRIFT_BASE} базово, +${DRIFT_PER_VIOLATION}×${S.violations.size} за открытые нарушения.`, drift);
+    S.driftApplied = S.lastDelta;
+    addLog("system", `Инерция проекта: +${DRIFT_BASE} базово, +${DRIFT_PER_VIOLATION}×${S.violations.size} за открытые нарушения.`, S.lastDelta);
   } else {
     S.driftApplied = 0; S.lastDelta = 0;
   }
@@ -937,7 +938,7 @@ function chooseCompany(move){
   applyDelta(move.dp);
   (move.opens||[]).forEach(v => { S.violations.add(v); S.challenged.delete(v); });
   (move.closesByCompany||[]).forEach(v => { S.violations.delete(v); S.challenged.delete(v); });
-  addLog("company", `${story().trap.split("·")[0].trim()} — ход ${move.key}: ${move.label}`, move.dp);
+  addLog("company", `${story().trap.split("·")[0].trim()} — ход ${move.key}: ${move.label}`, S.lastDelta);
   S.phase = "companyResult";
   render();
 }
@@ -950,28 +951,31 @@ function chooseAction(act){
   Object.entries(act.cost||{}).forEach(([r,c]) => S.res[r] -= c);
   applyDelta(act.dp);
   (act.closes||[]).forEach(v => { if (S.violations.has(v)) S.challenged.add(v); });
-  addLog("community", act.label, act.dp);
+  addLog("community", act.label, S.lastDelta);
   S.phase = "communityResult";
   render();
 }
 
 function goSummary(){
+  if(S.phase !== "communityResult") return;
   if (S.project >= MAX){ return goFinal("loss"); }
-  if (S.project <= WIN_AT && S.violations.size === 0){ return goFinal("win"); }
+  if (S.project <= WIN_AT){ return goFinal("win"); }
   S.phase = "summary";
   render();
 }
 
 function goFinal(reason){
+  if(S.phase === "final") return;
   S.finalReason = reason;
   S.phase = "final";
-  addLog("system", reason === "win" ? "Финал: проект откачен, процесс можно начать заново."
+  addLog("system", reason === "win" ? "Финал: продвижение проекта остановлено; восстановление прав оценивается отдельно."
         : reason === "loss" ? "Финал: точка невозврата — 50/50."
         : "Финал: партия остановлена фасилитатором для дебрифа.", 0);
   render();
 }
 
 function nextStory(){
+  if(S.phase !== "summary") return;
   if (S.storyIdx + 1 >= STORIES.length) return goFinal("stop");
   goStory(S.storyIdx + 1);
 }
@@ -1012,7 +1016,7 @@ function renderDash(){
       <div class="marker" style="left:calc(${pct}% - 2px)"></div>
     </div>
     <div class="gauge-legend">
-      <span class="start">≤ ${WIN_AT} — процесс откачен, консультация заново</span>
+      <span class="start">≤ ${WIN_AT} — откат проекта, права оцениваются отдельно</span>
       <span class="end">${MAX} — точка невозврата</span>
     </div>
     ${S.project >= MAX && S.phase !== "final" ? `<div class="crisis">⚠ Проект на отметке ${MAX}: если община сейчас не откатит его, партия закончится точкой невозврата</div>` : (S.project >= CRISIS_AT ? `<div class="crisis">⚠ Кризис: проект в шаге от точки невозврата</div>` : "")}
@@ -1103,7 +1107,7 @@ function renderMain(){
       <div class="eyebrow"><span class="actor-tag company">Компания · ход ${m.key}</span></div>
       <h2>${m.label}</h2>
       <p>${m.result}</p>
-      ${effLines(m.dp, m.opens, m.closesByCompany)}
+      ${effLines(S.lastDelta, m.opens, m.closesByCompany)}
       ${m.lesson ? `<div class="lesson"><b>Механика ловушки</b>${m.lesson}</div>` : ""}
       <div class="nav-btns">
         <button class="btn primary" onclick="S.phase='community';render()">Ответ общины →</button>
@@ -1140,7 +1144,7 @@ function renderMain(){
       <div class="eyebrow"><span class="actor-tag community">Община</span></div>
       <h2>${a.label}</h2>
       <p>${a.result}</p>
-      ${effLines(a.dp, [], []) + `<p class="dim">Оспорено (не устранено): ${(a.closes||[]).filter(v=>S.challenged.has(v)).map(v=>VIOLATIONS[v].label).join(", ") || "—"}</p>`}
+      ${effLines(S.lastDelta, [], []) + `<p class="dim">Оспорено (не устранено): ${(a.closes||[]).filter(v=>S.challenged.has(v)).map(v=>VIOLATIONS[v].label).join(", ") || "—"}</p>`}
       ${Object.keys(a.cost||{}).length ? `<p class="dim">Потрачено: ${Object.entries(a.cost).map(([r,c])=>`${c} ${RESOURCES[r].label}`).join(", ")}.</p>` : ""}
       <div class="nav-btns">
         <button class="btn primary" onclick="goSummary()">Итог раунда →</button>
@@ -1173,7 +1177,7 @@ function renderMain(){
       verdict = "Точка невозврата. Компания продвинула проект быстрее, чем община успела закрыть нарушения согласия. Дальше решают уже не переговоры.";
     } else if (S.finalReason === "win"){
       cls = "win";
-      verdict = "Проект откачен. Община вернула процесс достаточно далеко назад, чтобы настоящая консультация могла начаться заново — свободно, предварительно и информированно.";
+      verdict = "Проект откачен. Община добилась паузы. Это не означает восстановления прав или получения СПОС: открытые нарушения необходимо устранить.";
     } else {
       cls = "mid";
       verdict = "Процесс остался спорным. Проект не дошёл до точки невозврата, но и не был откачен. Открытые нарушения необходимо рассмотреть отдельно от решения общины.";
@@ -1241,11 +1245,13 @@ document.getElementById("facFab").addEventListener("click", ()=>{
 });
 
 function facAdj(what, d){
-  if (what === "project"){ S.project += d; clampProject(); S.lastDelta = d; addLog("system", `Фасилитатор: проект ${d>0?"+":""}${d}.`, d); }
+  if(S.phase === "final") return;
+  if (what === "project"){ applyDelta(d); addLog("system", `Фасилитатор: проект ${S.lastDelta>0?"+":""}${S.lastDelta}.`, S.lastDelta); }
   else if (Object.hasOwn(RESOURCES,what)) { const old=S.res[what]; S.res[what] = Math.max(0, Math.min(3, old + d)); addLog("system", `Фасилитатор: ${RESOURCES[what].label} ${old} → ${S.res[what]}`,0); }
   render(); renderFac();
 }
 function facVio(key, on){
+  if(S.phase === "final") return;
   if (!Object.hasOwn(VIOLATIONS,key)) return;
   if (!on && !confirm("Подтверждено фактическое устранение нарушения?")) { renderFac(); return; }
   on ? S.violations.add(key) : S.violations.delete(key);
@@ -1253,7 +1259,7 @@ function facVio(key, on){
   addLog("system", `Фасилитатор: ${VIOLATIONS[key].label} — ${on?"открыто":"устранено"}`,0);
   render(); renderFac();
 }
-function facJump(i){ if(S.visited.has(i) || !confirm("Перейти к новой истории?")) return; goStory(i); renderFac(); }
+function facJump(i){ if(S.phase === "final" || i <= S.storyIdx || S.visited.has(i) || !confirm("Перейти к новой истории?")) return; goStory(i); renderFac(); }
 
 function renderFac(){
   $fac.innerHTML = `
