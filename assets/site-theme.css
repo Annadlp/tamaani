@@ -1,7 +1,7 @@
 :root {
     --ink: #101b32; --ink-soft: #223653; --ink-muted: #435574; --ink-faint: #697b99;
     --paper: #fafaff; --paper-dark: #eef0fc; --paper-darker: #d7d9ef;
-    --rust: #a83d26; --rust-light: #f15a30; --rust-pale: #ffe9df;
+    --rust: #F15A30; --rust-light: #f15a30; --rust-pale: #ffe9df;
     --earth: #343a82; --earth-mid: #4950a2;
     --gold: #e8b44b; --gold-pale: #fff0cf;
     --serif: 'Space Grotesk', 'Arial', sans-serif;
