@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMAANI · Meridian Minerals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest-deep:#0E2117;
+  --forest:#16311F;
+  --forest-panel:#1B3A26;
+  --forest-line:#2C5136;
+  --paper:#F0E8D3;
+  --paper-dim:#B9C2A6;
+  --paper-faint:#8B987E;
+  --achiote:#E0532F;      /* компания / давление проекта */
+  --achiote-soft:#F0794F;
+  --river:#5FA8A0;        /* община */
+  --river-soft:#8AC7BE;
+  --kapok:#E4C97E;        /* нарушения / акценты */
+  --danger-zone:#7E2A16;
+  --safe-zone:#3F7A4C;
+  --serif:"Alegreya", Georgia, "Times New Roman", serif;
+  --sans:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--forest-deep);
+  color:var(--paper);
+  font-family:var(--sans);
+  font-size:18px;
+  line-height:1.55;
+  min-height:100vh;
+}
+body::before{ /* тонкая текстура тропического полога */
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% -5%, rgba(95,168,160,.10), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 90% 0%, rgba(228,201,126,.07), transparent 60%);
+}
+#app{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:0 20px 90px}
+
+/* ---------- шапка ---------- */
+header.masthead{padding:26px 0 10px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.masthead h1{
+  font-family:var(--serif);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1.1;
+}
+.masthead h1 small{
+  display:block;font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--kapok);margin-bottom:6px;
+}
+.masthead .case{color:var(--paper-dim);font-size:14px;margin-left:auto;text-align:right;max-width:280px}
+.masthead svg{flex:none}
+
+/* ---------- панель состояния ---------- */
+.dash{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg, var(--forest-deep) 82%, transparent);
+  padding:12px 0 18px;
+}
+.dash-inner{
+  background:var(--forest);border:1px solid var(--forest-line);border-radius:14px;
+  padding:16px 18px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);
+}
+.gauge-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.gauge-head .glabel{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-dim)}
+.gauge-head .gval{font-family:var(--serif);font-size:26px;font-weight:800}
+.gauge-head .gval .of{font-size:15px;color:var(--paper-faint);font-weight:500}
+.gauge-head .gdelta{font-family:var(--serif);font-weight:800;font-size:18px;margin-left:10px;opacity:0;transition:opacity .3s}
+.gauge-head .gdelta.show{opacity:1}
+.gauge-head .gdelta.up{color:var(--achiote-soft)}
+.gauge-head .gdelta.down{color:var(--river-soft)}
+
+.gauge{position:relative;height:30px;border-radius:8px;overflow:hidden;background:#122B1C;border:1px solid var(--forest-line)}
+.gauge .zone{position:absolute;top:0;bottom:0}
+.gauge .zone.safe{left:0;width:20%;background:linear-gradient(90deg, rgba(63,122,76,.55), rgba(63,122,76,.15))}
+.gauge .zone.hot{right:0;width:16%;background:linear-gradient(90deg, rgba(126,42,22,.15), rgba(126,42,22,.75))}
+.gauge .fill{
+  position:absolute;left:0;top:0;bottom:0;
+  background:linear-gradient(90deg, rgba(224,83,47,.28), rgba(224,83,47,.72));
+  transition:width .7s cubic-bezier(.25,.9,.3,1.15);
+}
+.gauge .marker{
+  position:absolute;top:-2px;bottom:-2px;width:4px;background:var(--paper);border-radius:2px;
+  box-shadow:0 0 10px rgba(240,232,211,.6);
+  transition:left .7s cubic-bezier(.25,.9,.3,1.15);
+}
+.gauge .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(240,232,211,.14)}
+.gauge-legend{display:flex;justify-content:space-between;font-size:12px;color:var(--paper-faint);margin-top:5px}
+.gauge-legend .end{color:var(--achiote-soft)}
+.gauge-legend .start{color:#8FCB9B}
+
+.dash-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.res{
+  flex:1;min-width:120px;background:var(--forest-panel);border:1px solid var(--forest-line);
+  border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px;
+}
+.res svg{flex:none;opacity:.9}
+.res .rname{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim)}
+.res .rpips{display:flex;gap:4px;margin-top:3px}
+.res .pip{width:14px;height:8px;border-radius:3px;background:var(--river);transition:all .3s}
+.res .pip.off{background:transparent;border:1px solid var(--forest-line)}
+.res.drained .rname{color:var(--achiote-soft)}
+
+.vio-strip{margin-top:12px}
+.vio-strip .vhead{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.vio-strip .vcount{font-family:var(--serif);font-weight:800;font-size:16px;color:var(--kapok)}
+.vio-tags{display:flex;flex-wrap:wrap;gap:6px}
+.vio-tag{
+  font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid rgba(228,201,126,.5);
+  color:var(--kapok);background:rgba(228,201,126,.07);
+}
+.vio-none{font-size:14px;color:var(--paper-faint);font-style:italic}
+.crisis{
+  margin-top:10px;padding:8px 12px;border-radius:8px;font-weight:700;
+  background:rgba(224,83,47,.15);border:1px solid rgba(224,83,47,.6);color:var(--achiote-soft);
+  animation:pulse-crisis 1.6s ease-in-out infinite;
+}
+@keyframes pulse-crisis{50%{background:rgba(224,83,47,.28)}}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+/* ---------- сцена ---------- */
+main .scene{
+  background:var(--forest);border:1px solid var(--forest-line);border-radius:14px;
+  padding:30px 32px 28px;margin-top:8px;animation:scene-in .45s ease both;
+}
+@keyframes scene-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{
+  font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--kapok);
+  display:flex;gap:12px;align-items:center;margin-bottom:10px;flex-wrap:wrap;
+}
+.eyebrow .stage{color:var(--paper-faint);letter-spacing:.1em}
+.scene h2{font-family:var(--serif);font-weight:800;font-size:32px;line-height:1.15;margin-bottom:16px}
+.scene p{margin-bottom:14px;color:var(--paper)}
+.scene p.dim{color:var(--paper-dim)}
+.recognize{
+  border-left:3px solid var(--river);padding:10px 16px;margin:18px 0;
+  background:rgba(95,168,160,.08);border-radius:0 10px 10px 0;color:var(--river-soft);font-size:16px;
+}
+.recognize b{color:var(--paper);display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.drift-note{
+  display:flex;align-items:center;gap:10px;margin:16px 0;padding:10px 14px;border-radius:10px;
+  background:rgba(224,83,47,.09);border:1px dashed rgba(224,83,47,.45);color:var(--achiote-soft);font-size:15px;
+}
+.drift-note b{font-family:var(--serif);font-size:19px}
+
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.choices h3{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:2px}
+.choice{
+  text-align:left;font-family:var(--sans);font-size:17px;color:var(--paper);cursor:pointer;
+  background:var(--forest-panel);border:1px solid var(--forest-line);border-radius:12px;
+  padding:14px 16px;transition:border-color .15s, transform .12s, background .15s;
+  display:flex;gap:14px;align-items:flex-start;width:100%;
+}
+.choice:hover{transform:translateX(4px)}
+.choice:focus-visible{outline:2px solid var(--kapok);outline-offset:2px}
+.choice .cbadge{
+  flex:none;font-family:var(--serif);font-weight:800;font-size:16px;width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.choice .ctext .clabel{font-weight:500;line-height:1.4}
+.choice .ctext .csub{font-size:13.5px;color:var(--paper-faint);margin-top:4px}
+.choice .cdp{margin-left:auto;flex:none;font-family:var(--serif);font-weight:800;font-size:17px;align-self:center;min-width:44px;text-align:right}
+
+.choice.company:hover{border-color:var(--achiote)}
+.choice.company .cbadge{background:rgba(224,83,47,.16);color:var(--achiote-soft);border:1px solid rgba(224,83,47,.4)}
+.choice.company .cdp.up{color:var(--achiote-soft)}
+.choice.company .cdp.down{color:var(--river-soft)}
+.choice.community:hover{border-color:var(--river)}
+.choice.community .cbadge{background:rgba(95,168,160,.14);color:var(--river-soft);border:1px solid rgba(95,168,160,.4)}
+.choice.community .cdp{color:var(--river-soft)}
+.choice.disabled{opacity:.38;cursor:not-allowed}
+.choice.disabled:hover{transform:none;border-color:var(--forest-line)}
+
+.actor-tag{font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:3px 10px;border-radius:99px;font-weight:700}
+.actor-tag.company{background:rgba(224,83,47,.15);color:var(--achiote-soft);border:1px solid rgba(224,83,47,.4)}
+.actor-tag.community{background:rgba(95,168,160,.14);color:var(--river-soft);border:1px solid rgba(95,168,160,.4)}
+
+.effects{display:flex;flex-direction:column;gap:8px;margin:18px 0}
+.eff{display:flex;gap:10px;align-items:baseline;font-size:16px}
+.eff .esign{font-family:var(--serif);font-weight:800;flex:none;width:52px;text-align:right}
+.eff.up .esign{color:var(--achiote-soft)}
+.eff.down .esign{color:var(--river-soft)}
+.eff.vio-open .esign{color:var(--kapok)}
+.eff.vio-close .esign{color:#8FCB9B}
+.eff .edesc{color:var(--paper-dim)}
+
+.lesson{
+  border-left:3px solid var(--kapok);padding:10px 16px;margin:16px 0;
+  background:rgba(228,201,126,.06);border-radius:0 10px 10px 0;color:var(--paper-dim);font-size:16px;
+}
+.lesson b{color:var(--kapok);display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+
+.nav-btns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{
+  font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;border-radius:11px;
+  padding:12px 22px;border:1px solid var(--forest-line);background:var(--forest-panel);color:var(--paper);
+  transition:transform .12s, border-color .15s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--river)}
+.btn:focus-visible{outline:2px solid var(--kapok);outline-offset:2px}
+.btn.primary{background:var(--river);border-color:var(--river);color:#0C231D}
+.btn.primary:hover{border-color:var(--river-soft);background:var(--river-soft)}
+.btn.ghost{background:transparent;color:var(--paper-dim);font-weight:500}
+.btn.danger{border-color:rgba(224,83,47,.5);color:var(--achiote-soft)}
+
+.debrief-q{
+  margin-top:22px;padding:16px 18px;border-radius:12px;background:var(--forest-panel);
+  border:1px solid var(--forest-line);
+}
+.debrief-q b{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:8px}
+.debrief-q p{font-family:var(--serif);font-size:19px;font-style:italic;color:var(--paper);margin:0}
+
+/* ---------- финал ---------- */
+.verdict{
+  font-family:var(--serif);font-size:24px;font-weight:800;line-height:1.3;
+  padding:18px 20px;border-radius:12px;margin:18px 0;
+}
+.verdict.win{background:rgba(63,122,76,.2);border:1px solid var(--safe-zone);color:#B9E4C0}
+.verdict.loss{background:rgba(126,42,22,.25);border:1px solid var(--achiote);color:var(--achiote-soft)}
+.verdict.mid{background:rgba(228,201,126,.08);border:1px solid rgba(228,201,126,.5);color:var(--kapok)}
+.final-list{list-style:none;margin:12px 0}
+.final-list li{padding:6px 0;border-bottom:1px dashed var(--forest-line);display:flex;justify-content:space-between;gap:16px}
+.final-list li:last-child{border:none}
+ol.debrief{margin:12px 0 4px 22px}
+ol.debrief li{margin-bottom:8px;font-size:17px}
+.epilogue{
+  margin-top:22px;padding:18px 20px;border-radius:12px;border:1px solid rgba(228,201,126,.4);
+  background:rgba(228,201,126,.05);
+}
+.epilogue b{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--kapok);margin-bottom:8px}
+.epilogue p{font-family:var(--serif);font-size:18px;line-height:1.6}
+
+/* ---------- журнал ---------- */
+.log-wrap{margin-top:18px}
+.log-toggle{width:100%;text-align:left}
+.log{
+  margin-top:10px;background:var(--forest);border:1px solid var(--forest-line);border-radius:12px;
+  padding:14px 18px;max-height:320px;overflow-y:auto;font-size:15px;
+}
+.log .lrow{display:flex;gap:12px;padding:6px 0;border-bottom:1px dashed var(--forest-line)}
+.log .lrow:last-child{border:none}
+.log .lround{flex:none;width:26px;font-family:var(--serif);font-weight:800;color:var(--paper-faint)}
+.log .lwho{flex:none;width:86px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding-top:2px}
+.log .lwho.company{color:var(--achiote-soft)}
+.log .lwho.community{color:var(--river-soft)}
+.log .lwho.system{color:var(--paper-faint)}
+.log .ltext{color:var(--paper-dim)}
+.log .ldp{margin-left:auto;flex:none;font-family:var(--serif);font-weight:800}
+.log .ldp.up{color:var(--achiote-soft)}
+.log .ldp.down{color:var(--river-soft)}
+
+/* ---------- панель фасилитатора ---------- */
+.fac-fab{
+  position:fixed;right:18px;bottom:18px;z-index:80;width:46px;height:46px;border-radius:50%;
+  background:var(--forest-panel);border:1px solid var(--forest-line);color:var(--paper-dim);
+  font-size:20px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+.fac-fab:hover{color:var(--kapok);border-color:var(--kapok)}
+.fac{
+  position:fixed;right:18px;bottom:74px;z-index:80;width:320px;max-height:74vh;overflow-y:auto;
+  background:#12281B;border:1px solid var(--kapok);border-radius:14px;padding:16px;display:none;
+  box-shadow:0 12px 40px rgba(0,0,0,.55);font-size:14px;
+}
+.fac.open{display:block}
+.fac h4{font-family:var(--serif);font-size:17px;color:var(--kapok);margin-bottom:10px}
+.fac .fsec{margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--forest-line)}
+.fac .fsec:last-child{border:none;margin-bottom:0;padding-bottom:0}
+.fac .flabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-faint);margin-bottom:6px}
+.fac .frow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.fac .fbtn{
+  font-size:13px;padding:4px 10px;border-radius:7px;cursor:pointer;
+  background:var(--forest-panel);border:1px solid var(--forest-line);color:var(--paper);
+}
+.fac .fbtn:hover{border-color:var(--kapok)}
+.fac .fname{flex:1;color:var(--paper-dim)}
+.fac .vtoggle{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer;color:var(--paper-dim)}
+.fac .vtoggle input{accent-color:var(--kapok)}
+
+footer{margin-top:40px;font-size:13px;color:var(--paper-faint);text-align:center;line-height:1.6}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .dash{position:static;padding-bottom:10px}
+  main .scene{padding:20px 18px}
+  .scene h2{font-size:25px}
+  .masthead .case{display:none}
+  .choice .cdp{display:none}
+}
+</style>
+<style id="game-theme-v2">
+/* Shared Sarayaku visual system; no gameplay logic. */
+:root{--forest-deep:#fafaff;--forest:#fff;--forest-panel:#eef0fc;--forest-line:#d7d9ef;--paper:#101b32;--paper-dim:#435574;--paper-faint:#526683;--achiote:#F15A30;--achiote-soft:#F15A30;--river:#4950a2;--river-soft:#343a82;--kapok:#8a5100;--danger-zone:#F15A30;--safe-zone:#4950a2;--serif:"Space Grotesk",Arial,sans-serif;--sans:"DM Sans",system-ui,sans-serif}
+body{background:var(--forest-deep);font-size:17px}body::before{display:none}#app{max-width:1100px;padding:0 24px 90px}.game-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--forest-line);font:500 13px "IBM Plex Mono",monospace}.game-nav a{color:var(--river);text-decoration:none}.game-nav .active{background:var(--paper);color:white;padding:5px 9px;border-radius:3px}.masthead{padding:28px 0 16px!important}.masthead h1{font-weight:700;font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}.masthead h1 small,.eyebrow{color:var(--achiote);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em}.masthead svg{display:none}.dash{position:static;background:none;padding:8px 0 14px}.dash-inner,main .scene{border-radius:8px;box-shadow:0 5px 20px #101b320b}.dash-inner{padding:20px}.gauge{background:#eef0fc;height:20px;border-radius:4px}.gauge .zone.safe{background:#d7d9ef}.gauge .zone.hot{background:#ffe9df}.gauge .fill{background:linear-gradient(90deg,#f7a4ba,#F15A30)}.gauge .marker{background:#101b32;box-shadow:none}.gauge .tick{background:#101b3233}.gauge-legend .start{color:#4950a2}.gauge-legend .end{color:#F15A30}.dash-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.res{min-width:0;border-radius:5px}.res .rname{letter-spacing:.02em;font-weight:600}.vio-tag{background:#fff0cf;border-color:#e9c36b;color:#754500;border-radius:4px}.vio-strip .vhead{flex-wrap:wrap}.crisis{background:#ffe9df;color:#F15A30;animation:none}.scene h2{font-weight:700;letter-spacing:-.025em;font-size:clamp(25px,3.5vw,36px)}main .scene{padding:32px 38px}.recognize{background:#eef0fc;color:#343a82;border-radius:0 4px 4px 0}.lesson,.epilogue{background:#fff8e4;color:#435574;border-color:#e9c36b}.choice{background:#fff;border-radius:6px;padding:16px 18px;box-shadow:0 2px 6px #101b3208}.choice.company{border-left:4px solid #F15A30}.choice.community{border-left:4px solid #4950a2}.choice .ctext{display:flex;flex-direction:column;min-width:0}.choice .cbadge{border-radius:4px}.choice.company .cbadge,.actor-tag.company{background:#ffe9df;color:#F15A30;border-color:#f4afc2}.choice.community .cbadge,.actor-tag.community{background:#eef0fc;color:#343a82;border-color:#d7d9ef}.choice.disabled{opacity:.55}.btn{border-radius:4px}.btn.primary{background:#101b32;border-color:#101b32;color:#fff}.btn.primary:hover{background:#4950a2;color:#fff}.btn.ghost{background:white}.debrief-q{border-radius:5px}.verdict.win{background:#eef0fc;color:#343a82}.verdict.loss{background:#ffe9df;color:#F15A30}.verdict.mid{background:#fff0cf;color:#754500}.eff.vio-close .esign{color:#4950a2}.fac{background:#fff;border-color:#d7d9ef;box-shadow:0 12px 40px #101b3233;width:min(360px,calc(100vw - 36px))}.fac-fab{background:#101b32;color:white;box-shadow:0 6px 20px #101b3233}.fac-fab:hover{color:white;background:#4950a2}.round-track{display:flex;gap:6px;margin:10px 0 16px}.round-track span{height:5px;flex:1;background:#d7d9ef;border-radius:3px}.round-track .done{background:#4950a2}.round-track .current{background:#F15A30}.round-label{font:500 12px "IBM Plex Mono",monospace;color:#435574}.log .lwho{width:100px}.log .ltext{overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:3px solid #F15A30;outline-offset:3px}
+@media(max-width:640px){#app{padding:0 14px 80px}.game-nav{flex-wrap:wrap}.dash-row{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-inner{padding:14px}.res{padding:8px;gap:6px}.res svg{width:24px}.gauge-legend{gap:10px;font-size:11px}.vio-strip .vhead{font-size:11px}main .scene{padding:22px 16px}.choice{padding:12px 10px;gap:8px}.choice .cdp{display:block;min-width:28px;font-size:15px}.choice .cbadge{width:28px;height:28px}.choice .ctext .csub{font-size:12px}.nav-btns .btn{flex:1 1 auto}.log .lrow{flex-wrap:wrap;gap:5px}.log .ltext{flex:1 1 60%}.log .lwho{width:auto}.final-list li{flex-wrap:wrap}}
+</style>
+<link rel="icon" type="image/svg+xml" href="assets/tamaani-logo.svg">
+</head>
+<body>
+<div id="app"><nav class="game-nav"><a href="index.html"><img src="assets/tamaani-logo.svg" alt="" width="30" height="30" style="vertical-align:middle;margin-right:8px">TAMAANI · Главная</a><span>MERIDIAN MINERALS / FPIC</span><span><span class="active">RU</span> · <a href="tamaani_meridian_en.html" lang="en">EN</a></span></nav>
+  <header class="masthead">
+    <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
+      
+      <circle cx="27" cy="20" r="9" fill="none" stroke="#E4C97E" stroke-width="2.4"/>
+      <g stroke="#E4C97E" stroke-width="2.2" stroke-linecap="round">
+        <line x1="27" y1="4" x2="27" y2="8"/><line x1="41" y1="20" x2="45" y2="20"/>
+        <line x1="9" y1="20" x2="13" y2="20"/><line x1="37" y1="10" x2="40" y2="7"/>
+        <line x1="14" y1="7" x2="17" y2="10"/>
+      </g>
+      <path d="M6 38 Q14 33 22 38 T38 38 T54 38" fill="none" stroke="#5FA8A0" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M2 46 Q10 41 18 46 T34 46 T50 46" fill="none" stroke="#5FA8A0" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <h1><small>Переговорная игра · СПОС / FPIC</small>TAMAANI: Meridian Minerals</h1>
+    <div class="case">Вымышленный синтезированный сценарий<br>Община Речной долины</div>
+  </header>
+
+  <div class="dash" id="dash"></div>
+  <main id="main"></main>
+
+  <div class="log-wrap">
+    <button class="btn ghost log-toggle" id="logToggle" aria-expanded="false">▸ Журнал партии (для дебрифа)</button>
+    <div class="log" id="log" hidden></div>
+  </div>
+
+  <footer>Онлайн-версия для игры с фасилитатором · шкала проекта 0–50 · нажмите ⚙ для панели фасилитатора</footer>
+</div>
+
+<button class="fac-fab" id="facFab" title="Панель фасилитатора" aria-label="Панель фасилитатора">⚙</button>
+<div class="fac" id="fac" role="dialog" aria-label="Панель фасилитатора"></div>
+
+<script>
+const VIOLATIONS={"decision_before":{"label":"Решение принято до консультаций","principle":"Предварительность (Prior)"},"postponed":{"label":"Консультации отложены — проект идёт","principle":"Предварительность (Prior)"},"benefits":{"label":"Выгоды вместо согласия","principle":"Свобода решения (Free)"},"bad_rep":{"label":"Сомнительное представительство","principle":"Легитимное представительство"},"fake_community":{"label":"Подмена общины","principle":"Легитимное представительство"},"formal_info":{"label":"Формальная информация вместо понимания","principle":"Информированность (Informed)"},"access":{"label":"Доступ к территории без согласия","principle":"Предварительность (Prior)"},"danger":{"label":"Опасность на территории","principle":"Добросовестность (Good Faith)"}};
+const RESOURCES={"law":{"label":"Право","hint":"суды, жалобы, юридическое оспаривание"},"info":{"label":"Информация","hint":"документы, экспертиза, перевод, фиксация фактов"},"allies":{"label":"Союзники","hint":"НПО, медиа, наблюдатели, внешняя поддержка"},"support":{"label":"Община","hint":"собрания, мандат, протест, мобилизация"}};
+const STORIES=[{"id":1,"trap":"T01 · «Решение уже принято»","title":"Концессия выдана без консультаций","stage":"До консультаций","intro":"Государство выдаёт Meridian Minerals концессию на разведку и добычу полезных ископаемых на части традиционной территории вымышленной общины Речной долины. Община узнаёт о решении постфактум.","recognize":"Переговоры начались слишком поздно. Компания будет представлять проект как необратимый — задача общины вернуть разговор к законности самой процедуры.","companyMoves":[{"key":"A","dp":6,"opens":["decision_before"],"label":"«Контракт подписан, концессия законна — проект идёт дальше»","result":"Компания ссылается на подписанный контракт с государством и продолжает\n          подготовку. Вопрос о том, что общину никто не спросил, объявляется «внутренним\n          делом государства».","lesson":"Классика T01: свершившийся факт вместо согласия. Чем дольше это не оспорено, тем «нормальнее» выглядит."},{"key":"B","dp":5,"opens":["postponed"],"label":"«Мы обязательно проведём консультации — на следующем этапе»","result":"Компания обещает «социализацию проекта» позже, когда будет готова\n          техническая документация. А пока — мобилизует подрядчиков и оформляет\n          разрешения. Проект движется быстрее, чем разговор о нём.","lesson":"T02: «поговорим потом» — способ пройти точку невозврата до начала переговоров."},{"key":"C","dp":-4,"opens":[],"label":"Приостановить подготовку и начать консультации до любых работ","result":"Компания замораживает подготовительные работы. Но факт остаётся:\n          концессия уже выдана без предварительной консультации — это нарушение\n          не исчезает от паузы, его нужно оспорить.","lesson":"Даже добросовестная пауза не отменяет дефект процедуры на старте."}],"communityActions":[{"key":"court","dp":-8,"cost":{"law":1},"closes":["decision_before","postponed"],"label":"Оспорить концессию юридически","sub":"1 Право · проект −8 · оспаривает нарушения процедуры","result":"Община подаёт жалобу: концессия на родовой территории выдана без\n          консультации, что нарушает Конвенцию МОТ №169 и конституцию. Логика\n          «сначала проект — потом разговор» юридически остановлена."},{"key":"docs","dp":-4,"cost":{"info":1},"closes":["postponed"],"label":"Запросить контракт и документы по концессионному участку","sub":"1 Информация · проект −4 · оспаривает «консультации отложены»","result":"Община официально требует текст контракта, карты блока и график работ.\n          Отговорка «объясним позже» больше не работает. Но сама концессия,\n          выданная без консультаций, этим не отменяется."},{"key":"assembly","dp":-2,"cost":{"support":1},"closes":[],"label":"Созвать общее собрание и принять единую позицию","sub":"1 Община · проект −2 · укрепляет мандат на будущее","result":"Собрание Речной долины принимает решение: без согласия общины — никаких работ.\n          Внутренняя позиция укреплена, у лидеров ясный мандат. Но нарушение\n          «решение до консультаций» остаётся открытым — его закроет только\n          юридическое или процедурное действие."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Пока не отвечать","sub":"Ресурсы сохранены · нарушения остаются и работают на компанию","result":"Община выжидает. Ресурсы целы, но каждое открытое нарушение\n          ускоряет проект в следующем раунде."}],"debrief":"Что произошло после первого решения: община вернула контроль над процессом — или проект всё равно движется быстрее, чем разговор о согласии?"},{"id":2,"trap":"T03 · «Сначала поговорим о выгодах»","title":"Компания приходит в общину","stage":"Начало консультаций","intro":"Представители Meridian Minerals предлагают общине рабочие места, медицинскую помощь, оборудование и средства на развитие. Отдельным жителям предлагают выплаты за подписи в поддержку проекта. Вопрос согласия на добычу обходят.","recognize":"Выгоды подменяют согласие. Задача общины — разделить два разных разговора: о компенсациях и о СПОС. И проверить, с кем именно компания «договаривается».","companyMoves":[{"key":"A","dp":5,"opens":["benefits"],"label":"Обещать рабочие места, медпомощь и деньги на развитие","result":"Компания раздаёт обещания и мелкие блага: обследования врачей,\n          стройматериалы, обещание нанять местных. Разговор о согласии растворяется\n          в разговоре о подарках.","lesson":"T03: если сначала обсудили выгоды — согласие уже «как будто подразумевается»."},{"key":"B","dp":7,"opens":["bad_rep"],"label":"Договариваться с отдельными удобными лидерами","result":"Компания находит нескольких человек, готовых подписать соглашение,\n          и объявляет: «лидеры общины поддерживают проект». Общее собрание Речной долины\n          решения не принимало.","lesson":"T04: компания сама выбирает, кто «представляет» общину. Согласие удобных ≠ согласие общины."},{"key":"C","dp":0,"opens":[],"label":"Передать документы и дать время на обсуждение","result":"Компания передаёт материалы проекта и не торопит с ответом.\n          Проект в этом раунде не продвинулся. Но открытые ранее нарушения\n          никуда не делись.","lesson":"Корректный ход не отменяет прошлых дефектов процедуры."}],"communityActions":[{"key":"separate","dp":-5,"cost":{"support":1},"closes":["benefits"],"label":"Собрание: отделить выгоды от согласия","sub":"1 Община · проект −5 · оспаривает «выгоды вместо согласия»","result":"Собрание фиксирует: рабочие места, моторы и медпомощь могут обсуждаться —\n          но отдельно и только после решения о согласии. Подарки не считаются ответом\n          на вопрос, который общине не задали."},{"key":"mandate","dp":-5,"cost":{"support":1},"closes":["bad_rep"],"label":"Проверить мандат «подписавших» и отозвать полномочия","sub":"1 Община · проект −5 · оспаривает «сомнительное представительство»","result":"Община публично проверяет: имели ли подписавшие право говорить от имени\n          Речной долины. Собрание подтверждает — не имели. Компании официально сообщают,\n          с кем и в каком порядке ведутся переговоры."},{"key":"court","dp":-8,"cost":{"law":1},"closes":["bad_rep"],"label":"Оспорить «соглашения» с отдельными лицами юридически","sub":"1 Право · проект −8 · оспаривает «сомнительное представительство»","result":"Юристы общины оспаривают силу индивидуальных подписей: решение\n          о родовой территории принимает только община в своей процедуре.\n          «Соглашения» теряют вес как доказательство поддержки."},{"key":"media","dp":-4,"cost":{"allies":1},"closes":[],"label":"Вынести историю к союзникам и в медиа","sub":"1 Союзники · проект −4 · давление, но нарушения сами не закрываются","result":"НПО и журналисты рассказывают, как «поддержка общины» собирается\n          по одной подписи за мотор. Компании становится дороже действовать так же.\n          Но внутренние вопросы мандата этим не решены."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Пока не отвечать","sub":"Ресурсы сохранены · нарушения остаются и работают на компанию","result":"Община выжидает. Каждое открытое нарушение ускоряет проект\n          в следующем раунде."}],"debrief":"Помогли ли обещания компании общине принять решение — или начали подменять само согласие ситуативными выгодами?"},{"id":3,"trap":"T05 · «Вот документы»","title":"Документы есть — понимания нет","stage":"Консультации","intro":"Компания передаёт сотни страниц технической оценки воздействия на государственном языке, без перевода на язык общины и доступного объяснения последствий. Следующий этап консультаций назначен через две недели.","recognize":"Передача документов ≠ информирование. Компания формально «выполнила обязанность» и захватывает темп. Задача — добиться реального понимания и вернуть контроль над регламентом.","companyMoves":[{"key":"A","dp":5,"opens":["formal_info"],"label":"«Информация предоставлена, община могла ознакомиться»","result":"Компания фиксирует в протоколе: документы переданы. То, что их\n          невозможно прочитать без инженерного образования и переводчика, —\n          «не проблема компании».","lesson":"T05: документы вместо понимания. Формальность процедуры маскирует пустоту содержания."},{"key":"B","dp":7,"opens":["postponed","formal_info"],"label":"«Сроки идут» — назначить следующий этап, не дожидаясь понимания","result":"Компания давит темпом: «у вас была возможность изучить материалы,\n          график согласован с министерством». Проект ускоряется, пока община\n          разбирается в терминах разведки.","lesson":"T09: «времени почти не осталось» — дефицит времени создаётся искусственно и сам становится инструментом давления."},{"key":"C","dp":-4,"opens":[],"closesByCompany":["formal_info","postponed"],"label":"Оплатить перевод, независимое разъяснение рисков и дать время","result":"Компания финансирует перевод на язык общины и независимого специалиста,\n          который объясняет риски простым языком. Сроки сдвигаются.\n          Информационные нарушения этого раунда сняты.","lesson":"Так выглядит добросовестное информирование: понятно, независимо, без дедлайна-ловушки."}],"communityActions":[{"key":"translate","dp":-4,"cost":{"info":1},"closes":["formal_info"],"label":"Потребовать перевод и разъяснение простым языком","sub":"1 Информация · проект −4 · оспаривает «формальную информацию»","result":"Община официально заявляет: консультация не состоялась, пока материалы\n          не переведены и не объяснены. Протокол «документы переданы» оспорен."},{"key":"expert","dp":-10,"cost":{"info":2},"closes":["formal_info","postponed"],"label":"Заказать независимую экспертизу проекта","sub":"2 Информация · проект −10 · оспаривает оба информационных нарушения","result":"Независимые эксперты разбирают оценку воздействия и находят,\n          о чём документ умалчивает: маршруты разведочных работ через охотничьи угодья,\n          риски для воды. Теперь у общины есть собственная картина проекта —\n          и очень весомый аргумент."},{"key":"allies","dp":-4,"cost":{"allies":1},"closes":[],"label":"Подключить НПО-специалистов","sub":"1 Союзники · проект −4 · помощь есть, нарушение остаётся открытым","result":"Дружественные организации помогают читать документы. Это замедляет\n          компанию, но формально консультация всё ещё «идёт по графику» —\n          нарушение нужно закрывать процедурно."},{"key":"court","dp":-5,"cost":{"law":1},"closes":["postponed"],"label":"Оспорить график консультаций юридически","sub":"1 Право · проект −5 · оспаривает «консультации отложены/ускорены»","result":"Юристы добиваются: этапы консультации не могут назначаться раньше,\n          чем община реально поняла материалы. Темп перестаёт диктовать компания."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Пока не отвечать","sub":"Ресурсы сохранены · нарушения остаются и работают на компанию","result":"Община выжидает. Каждое открытое нарушение ускоряет проект\n          в следующем раунде."}],"debrief":"Была ли у общины реальная информация для решения — или только стопка бумаги, изображающая информирование?"},{"id":4,"trap":"T04 · «Мы знаем, кто представляет вашу общину»","title":"Спор о представителях","stage":"Консультации","intro":"Компания утверждает, что часть лидеров и соседние общины поддерживают проект. Представлены протоколы и индивидуальные соглашения. Кто действительно имеет мандат говорить от имени общины?","recognize":"Компания пытается сама назначить, чьё «да» считается согласием. Задача — восстановить легитимную процедуру представительства и не дать спорному протоколу стать «фактом».","companyMoves":[{"key":"A","dp":5,"opens":["bad_rep"],"label":"Закрытые встречи с отдельными лидерами — и заявление о поддержке","result":"После непубличных встреч компания объявляет: «лидеры поддерживают\n          проект». Кто, на каких условиях, с каким мандатом — не уточняется.","lesson":"Непрозрачность встреч — сама по себе признак ловушки представительства."},{"key":"B","dp":8,"opens":["fake_community"],"label":"Передать государству «протокол поддержки» от части людей","result":"Документ с подписями части жителей уходит в министерство как\n          «доказательство согласия общины». Общее решение Речной долины не принято,\n          но на бумаге согласие уже «есть».","lesson":"Подмена общины: спорный документ начинает жить своей жизнью в госорганах. Его нужно оспаривать адресно — там, куда он подан."},{"key":"C","dp":-4,"opens":[],"label":"Дождаться решения общего собрания общины","result":"Компания признаёт: отдельные встречи и письма не заменяют мандат\n          всей общины. Проект откатывается. Ранее открытые нарушения при этом\n          остаются открытыми.","lesson":"Единственный корректный адресат вопроса о согласии — процедура самой общины."}],"communityActions":[{"key":"assembly","dp":-5,"cost":{"support":1},"closes":["bad_rep"],"label":"Общее собрание: подтвердить, у кого мандат","sub":"1 Община · проект −5 · оспаривает «сомнительное представительство»","result":"Собрание Речной долины публично подтверждает: от имени народа говорит\n          только уполномоченный совет по решению собрания. Отдельные лидеры\n          не могут заменить это решение. Если «протокол поддержки» уже ушёл\n          государству — его придётся оспаривать отдельно."},{"key":"court","dp":-8,"cost":{"law":1},"closes":["bad_rep","fake_community"],"label":"Оспорить представительство и «протокол» юридически","sub":"1 Право · проект −8 · оспаривает оба нарушения представительства","result":"Община оспаривает и полномочия «удобных лидеров», и юридическую силу\n          протокола, поданного государству. Спорные бумаги перестают считаться\n          доказательством согласия."},{"key":"protest","dp":-8,"cost":{"support":1},"closes":["bad_rep"],"label":"Коллективный протест: «переговоры без мандата — не с нами»","sub":"1 Община · проект −8 · «подмена общины» остаётся, если протокол уже подан","result":"Община публично отказывается признавать переговоры без мандата.\n          Это резко сбивает темп проекта. Но если спорный протокол уже лежит\n          в министерстве, протест сам по себе его оттуда не убирает."},{"key":"allies","dp":-4,"cost":{"allies":1},"closes":["fake_community"],"label":"Публично разобрать «подмену общины» с союзниками","sub":"1 Союзники · проект −4 · оспаривает «подмену общины»","result":"НПО и медиа документируют, как собирались подписи и кто именно\n          «поддержал» проект. Публичный разбор лишает протокол убедительности\n          для государства и инвесторов."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Пока не отвечать","sub":"Ресурсы сохранены · нарушения остаются и работают на компанию","result":"Община выжидает. Каждое открытое нарушение ускоряет проект\n          в следующем раунде."}],"debrief":"Кто имел право говорить от имени общины? Можно ли считать согласие настоящим, если компания сама выбирает, чьё «да» ей слушать?"},{"id":5,"trap":"T07 · «Мы уже начали работы»","title":"Работы приближаются к территории","stage":"До согласия","intro":"Meridian Minerals начинает разведку. На территории появляются рабочие и техника в сопровождении охраны. Компания называет это предварительными работами, а не добычей.","recognize":"Каждый день работ снижает переговорную позицию общины. Нельзя признать «свершившиеся факты» новой нормой — счёт идёт на недели.","companyMoves":[{"key":"A","dp":6,"opens":["access"],"label":"Отправить бригады на территорию: «это ещё не добыча»","result":"Рабочие и техника заходят на землю Речной долины без решения общины.\n          Формула «это только разведка» превращает вторжение в рутину.","lesson":"T07/T10: «это всего лишь разведка» — вход на территорию сам по себе и есть проект."},{"key":"B","dp":8,"opens":["access"],"label":"Попросить государство «обеспечить доступ» силой","result":"На реке долины появляются военные посты. Вопрос согласия общины\n          подменяется вопросом прохода и государственной силы. Люди Речной долины\n          сталкиваются с ограничением передвижения по собственной реке.","lesson":"Когда аргументом становится сила государства, переговоры о согласии фактически подменены принуждением."},{"key":"C","dp":-4,"opens":[],"label":"Приостановить работы на территории до решения общины","result":"Компания отводит бригады. Проект откатывается, но давление\n          предыдущих раундов и открытые нарушения никуда не исчезают.","lesson":"Пауза в работах — необходимое, но не достаточное условие восстановления процесса."}],"communityActions":[{"key":"court","dp":-8,"cost":{"law":1},"closes":["access"],"label":"Добиться запрета работ (обеспечительные меры)","sub":"1 Право · проект −8 · оспаривает «доступ без согласия»","result":"Община требует обеспечительных мер для остановки работ без согласия. Оспаривание само по себе не подтверждает устранение нарушения."},{"key":"refuse","dp":-8,"cost":{"support":1},"closes":["access"],"label":"«Мирные лагеря»: коллективный отказ пропустить работы","sub":"1 Община · проект −8 · оспаривает «доступ без согласия»","result":"Речной долины объявляет «чрезвычайное положение общины»: смены дежурных\n          выходят на тропы и не допускают продолжения работ. Жизнь общины\n          на месяцы подчинена защите территории — это цена такого ответа."},{"key":"observers","dp":-4,"cost":{"allies":1},"closes":[],"label":"Позвать наблюдателей и прессу на территорию","sub":"1 Союзники · проект −4 · давление видно, но доступ не остановлен","result":"Наблюдатели и журналисты фиксируют происходящее. Компании и государству\n          становится труднее действовать тихо. Но пока доступ не остановлен юридически\n          или коллективным решением — нарушение открыто."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Пока не отвечать","sub":"Ресурсы сохранены · нарушения остаются и работают на компанию","result":"Община выжидает. На этой стадии бездействие особенно дорого:\n          работы на земле создают необратимость быстрее любых бумаг."}],"debrief":"Можно ли считать согласие свободным, если техника уже на территории? Что «предварительные действия» делают с переговорной позицией общины?"},{"id":6,"trap":"T08 · «Всё под контролем»","title":"Опасность на территории","stage":"Во время проекта","intro":"Община узнаёт, что опасные материалы, оставленные при разведке, сделали тропы и места сбора небезопасными. Компания утверждает, что риск контролируется.","recognize":"Незначительные (по словам компании) нарушения становятся нормой. Если территория опасна — согласие уже не может быть свободным: люди реагируют на созданный риск, а не решают о будущем.","companyMoves":[{"key":"A","dp":8,"opens":["danger","access"],"label":"Продолжить работы: «риск контролируется»","result":"Компания продолжает работы рядом с опасными материалами. Люди больше не чувствуют себя в безопасности на своей территории.","lesson":"T08: минимизация инцидента. «Контролируемый риск» на чужой земле — это риск, о котором не спросили."},{"key":"B","dp":5,"opens":["danger","formal_info"],"label":"Отрицать опасность и не пускать независимую проверку","result":"Компания заявляет, что община «преувеличивает», но независимую\n          проверку не допускает и понятного подтверждения безопасности не даёт.","lesson":"Отказ от независимой проверки — сам по себе информация: проверять есть что."},{"key":"C","dp":-6,"opens":[],"closesByCompany":["danger","access"],"label":"Остановить работы и удалить опасные материалы под наблюдением общины","result":"Компания останавливает работы и соглашается на изъятие опасных\n          материалов под наблюдением общины и независимых специалистов.\n          Нарушения опасности и доступа этого раунда сняты.","lesson":"Реальная деэскалация: устранить созданный риск, а не переубеждать пострадавших."}],"communityActions":[{"key":"court","dp":-8,"cost":{"law":1},"closes":["danger","access"],"label":"Судебный запрет работ и требование обезвредить территорию","sub":"1 Право · проект −8 · оспаривает «опасность» и «доступ»","result":"Община требует судебного запрета работ и устранения опасности. Фактическое устранение требует отдельной проверки."},{"key":"removal","dp":-6,"cost":{"allies":1},"closes":["danger"],"label":"Требовать удаления опасных материалов под внешним наблюдением","sub":"1 Союзники · проект −6 · оспаривает «опасность на территории»","result":"Под давлением наблюдателей начинается изъятие опасных материалов.\n          Но само по себе это не значит, что компания получила согласие на доступ —\n          если доступ был открыт как нарушение, он остаётся."},{"key":"block","dp":-8,"cost":{"support":1},"closes":["access"],"label":"Коллективная блокировка доступа до устранения опасности","sub":"1 Община · проект −8 · опасность сохраняется до устранения","result":"Община не допускает продолжения работ до устранения опасности. Проект замедляется, но нарушение остаётся открытым."},{"key":"fix","dp":-4,"cost":{"info":1},"closes":["formal_info"],"label":"Зафиксировать опасные места, потребовать независимую проверку","sub":"1 Информация · проект −4 · оспаривает «формальную информацию»","result":"Община картирует места закладки, собирает свидетельства и требует\n          независимой проверки. Заявление «риск контролируется» опровергнуто фактами.\n          Сама опасность при этом ещё не устранена."},{"key":"nothing","dp":0,"cost":{},"closes":[],"label":"Пока не отвечать","sub":"Ресурсы сохранены · нарушения остаются и работают на компанию","result":"Ожидание особенно дорого, пока территория остаётся опасной."}],"debrief":"Можно ли вообще говорить о согласии, когда опасность уже создана? Кто и как должен доказывать безопасность — и почему не наоборот?"}];
+const EPILOGUE="Это вымышленный синтезированный сценарий, основанный на документированных типах нарушений СПОС. Предопределённого исторического исхода нет. Обсудите, что необходимо для восстановления прав и самостоятельного решения общины. Сценарий не представляет конкретный реальный народ или компанию.";
+const MAX = 50, START = 25, WIN_AT = 10, CRISIS_AT = 42;
+const DRIFT_BASE = 2, DRIFT_PER_VIOLATION = 1;
+
+let S = null;
+
+function newState(){
+  return {
+    project: START,
+    res: { law:3, info:3, allies:3, support:3 },
+    violations: new Set(["decision_before"]), // концессия уже выдана
+    storyIdx: 0,
+    phase: "start",           // start | story | companyResult | community | communityResult | summary | final
+    chosenCompany: null,
+    chosenAction: null,
+    lastDelta: 0,
+    driftApplied: 0,
+    finalReason: null,        // "win" | "loss" | "stop"
+    log: [],
+    challenged: new Set(),
+    visited: new Set(),
+    decision: null,
+  };
+}
+
+function clampProject(){ S.project = Math.max(0, Math.min(MAX, S.project)); }
+
+function addLog(who, text, dp){
+  S.log.push({ round: S.storyIdx + 1, who, text, dp: dp||0 });
+  renderLog();
+}
+
+function applyDelta(dp){
+  const before = S.project;
+  S.project += dp;
+  clampProject();
+  S.lastDelta = S.project - before;
+}
+
+function story(){ return STORIES[S.storyIdx]; }
+
+/* ---------- переходы ---------- */
+function startGame(){
+  S = newState();
+  addLog("system", "Старт партии. Концессия на концессионный участок выдана без консультаций — проект уже на 25/50.", 0);
+  S.phase = "start";
+  render();
+}
+
+function goStory(idx){
+  if (!Number.isInteger(idx) || idx < 0 || idx >= STORIES.length) return;
+  if (S.phase === "final" || S.visited.has(idx)) return;
+  S.storyIdx = idx;
+  S.phase = "story";
+  S.chosenCompany = null; S.chosenAction = null;
+  // инерция проекта — начиная со 2-й истории
+  if (idx > 0 && !S.visited.has(idx)){
+    const drift = DRIFT_BASE + DRIFT_PER_VIOLATION * S.violations.size;
+    applyDelta(drift);
+    S.driftApplied = S.lastDelta;
+    addLog("system", `Инерция проекта: +${DRIFT_BASE} базово, +${DRIFT_PER_VIOLATION}×${S.violations.size} за открытые нарушения.`, S.lastDelta);
+  } else {
+    S.driftApplied = 0; S.lastDelta = 0;
+  }
+  S.visited.add(idx);
+  render();
+}
+
+function chooseCompany(move){
+  if (S.phase !== "story" || !story().companyMoves.includes(move)) return;
+  S.chosenCompany = move;
+  applyDelta(move.dp);
+  (move.opens||[]).forEach(v => { S.violations.add(v); S.challenged.delete(v); });
+  (move.closesByCompany||[]).forEach(v => { S.violations.delete(v); S.challenged.delete(v); });
+  addLog("company", `${story().trap.split("·")[0].trim()} — ход ${move.key}: ${move.label}`, S.lastDelta);
+  S.phase = "companyResult";
+  render();
+}
+
+function chooseAction(act){
+  if (S.phase !== "community" || !story().communityActions.includes(act)) return;
+  const affordable = Object.entries(act.cost||{}).every(([r,c]) => S.res[r] >= c);
+  if (!affordable) return;
+  S.chosenAction = act;
+  Object.entries(act.cost||{}).forEach(([r,c]) => S.res[r] -= c);
+  applyDelta(act.dp);
+  (act.closes||[]).forEach(v => { if (S.violations.has(v)) S.challenged.add(v); });
+  addLog("community", act.label, S.lastDelta);
+  S.phase = "communityResult";
+  render();
+}
+
+function goSummary(){
+  if(S.phase !== "communityResult") return;
+  if (S.project >= MAX){ return goFinal("loss"); }
+  if (S.project <= WIN_AT){ return goFinal("win"); }
+  S.phase = "summary";
+  render();
+}
+
+function goFinal(reason){
+  if(S.phase === "final") return;
+  S.finalReason = reason;
+  S.phase = "final";
+  addLog("system", reason === "win" ? "Финал: продвижение проекта остановлено; восстановление прав оценивается отдельно."
+        : reason === "loss" ? "Финал: точка невозврата — 50/50."
+        : "Финал: партия остановлена фасилитатором для дебрифа.", 0);
+  render();
+}
+
+function nextStory(){
+  if(S.phase !== "summary") return;
+  if (S.storyIdx + 1 >= STORIES.length) return goFinal("stop");
+  goStory(S.storyIdx + 1);
+}
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+const $dash = document.getElementById("dash");
+const $main = document.getElementById("main");
+const $log  = document.getElementById("log");
+
+const ICONS = {
+  law: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5 21h14M12 6l-6 4h12l-6-4z"/><path d="M6 10l-2.5 5a3 3 0 0 0 5 0L6 10zM18 10l-2.5 5a3 3 0 0 0 5 0L18 10z"/></svg>`,
+  info: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>`,
+  allies: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg>`,
+  support: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5FA8A0" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>`,
+};
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+function renderDash(){
+  const pct = (S.project / MAX) * 100;
+  const vios = [...S.violations];
+  const deltaTxt = S.lastDelta > 0 ? `+${S.lastDelta}` : (S.lastDelta < 0 ? `${S.lastDelta}` : "");
+  $dash.innerHTML = `
+  <div class="dash-inner">
+    <div class="gauge-head">
+      <span class="glabel">Давление проекта</span>
+      <span>
+        <span class="gval">${S.project}<span class="of"> / ${MAX}</span></span>
+        <span class="gdelta ${S.lastDelta>0?"up":"down"} ${deltaTxt?"show":""}">${deltaTxt}</span>
+      </span>
+    </div>
+    <div class="gauge" role="img" aria-label="Проект: ${S.project} из ${MAX}">
+      <div class="zone safe"></div><div class="zone hot"></div>
+      ${[10,20,30,40].map(t=>`<div class="tick" style="left:${t/MAX*100}%"></div>`).join("")}
+      <div class="fill" style="width:${pct}%"></div>
+      <div class="marker" style="left:calc(${pct}% - 2px)"></div>
+    </div>
+    <div class="gauge-legend">
+      <span class="start">≤ ${WIN_AT} — откат проекта, права оцениваются отдельно</span>
+      <span class="end">${MAX} — точка невозврата</span>
+    </div>
+    ${S.project >= MAX && S.phase !== "final" ? `<div class="crisis">⚠ Проект на отметке ${MAX}: если община сейчас не откатит его, партия закончится точкой невозврата</div>` : (S.project >= CRISIS_AT ? `<div class="crisis">⚠ Кризис: проект в шаге от точки невозврата</div>` : "")}
+    <div class="dash-row">
+      ${Object.entries(RESOURCES).map(([k,r])=>`
+        <div class="res ${S.res[k]===0?"drained":""}" title="${r.hint}">
+          ${ICONS[k]}
+          <div>
+            <div class="rname">${r.label}</div>
+            <div class="rpips">${[1,2,3].map(i=>`<span class="pip ${S.res[k]>=i?"":"off"}"></span>`).join("")}</div>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="vio-strip">
+      <div class="vhead">Открытые нарушения <span class="vcount">${vios.length}</span>
+        <span style="color:var(--paper-faint);text-transform:none;letter-spacing:0">· каждое даёт проекту +${DRIFT_PER_VIOLATION} в начале раунда</span>
+      </div>
+      ${vios.length
+        ? `<div class="vio-tags">${vios.map(v=>`<span class="vio-tag" title="${VIOLATIONS[v].principle}">${VIOLATIONS[v].label}${S.challenged.has(v)?" · оспорено":""}</span>`).join("")}</div>`
+        : `<div class="vio-none">Открытых нарушений нет</div>`}
+    </div>
+  </div>`;
+}
+
+function effLines(dp, opens, closes){
+  let h = "";
+  if (dp > 0) h += `<div class="eff up"><span class="esign">+${dp}</span><span class="edesc">проект продвинулся</span></div>`;
+  if (dp < 0) h += `<div class="eff down"><span class="esign">${dp}</span><span class="edesc">проект откатился</span></div>`;
+  if (dp === 0) h += `<div class="eff"><span class="esign">±0</span><span class="edesc">шкала проекта не изменилась</span></div>`;
+  (opens||[]).forEach(v => h += `<div class="eff vio-open"><span class="esign">⚑</span><span class="edesc">открыто нарушение: <b style="color:var(--kapok)">${VIOLATIONS[v].label}</b></span></div>`);
+  (closes||[]).forEach(v => h += `<div class="eff vio-close"><span class="esign">✓</span><span class="edesc">закрыто нарушение: ${VIOLATIONS[v].label}</span></div>`);
+  return `<div class="effects">${h}</div>`;
+}
+
+function renderMain(){
+  const st = story();
+  let h = "";
+
+  if (S.phase === "start"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow">Брифинг <span class="stage">· перед партией</span></div>
+      <h2>Вы — община Речной долины</h2>
+      <p>Государство выдало нефтяную концессию на вашей родовой территории —
+      без предварительной консультации. Поэтому игра начинается не с нуля:
+      давление проекта уже <b>${START} из ${MAX}</b>, и одно нарушение уже открыто.</p>
+      <div class="recognize"><b>Цель общины</b>
+      Не дать проекту дойти до точки невозврата (${MAX}) — а если получится,
+      откатить его до ${WIN_AT} и ниже, чтобы настоящая свободная, предварительная
+      и информированная консультация началась заново.</div>
+      <p class="dim"><b>Как устроен раунд.</b> Сначала — инерция: проект сам ползёт вперёд
+      (+${DRIFT_BASE}, плюс +${DRIFT_PER_VIOLATION} за каждое открытое нарушение — незакрытые
+      нарушения работают на компанию). Затем ходит компания. Затем община отвечает,
+      тратя ресурсы. У общины по 3 единицы каждого из четырёх ресурсов на всю партию —
+      их не хватит на всё, придётся выбирать.</p>
+      <p class="dim"><b>Роли онлайн.</b> Фасилитатор ведёт игру и озвучивает ходы компании
+      (или отдаёт их части группы). Община обсуждает и выбирает ответ голосованием.</p>
+      <div class="nav-btns">
+        <button class="btn primary" onclick="goStory(0)">Начать партию</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "story"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow">${st.trap} <span class="stage">· ${st.stage} · раунд ${S.storyIdx+1} из ${STORIES.length}</span></div>
+      <h2>${st.title}</h2>
+      ${S.driftApplied ? `<div class="drift-note">⏱ Инерция проекта: <b>+${S.driftApplied}</b> — время работает на компанию${S.violations.size ? ` (открытых нарушений: ${S.violations.size})` : ""}</div>` : ""}
+      <p>${st.intro}</p>
+      <div class="recognize"><b>Что здесь распознать</b>${st.recognize}</div>
+      <div class="choices">
+        <h3><span class="actor-tag company">Ход компании</span></h3>
+        ${st.companyMoves.map((m,i)=>`
+          <button class="choice company" onclick="chooseCompany(story().companyMoves[${i}])">
+            <span class="cbadge">${m.key}</span>
+            <span class="ctext"><span class="clabel">${m.label}</span></span>
+            <span class="cdp ${m.dp>0?"up":"down"}">${m.dp>0?"+"+m.dp:m.dp}</span>
+          </button>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "companyResult"){
+    const m = S.chosenCompany;
+    h = `
+    <div class="scene">
+      <div class="eyebrow"><span class="actor-tag company">Компания · ход ${m.key}</span></div>
+      <h2>${m.label}</h2>
+      <p>${m.result}</p>
+      ${effLines(S.lastDelta, m.opens, m.closesByCompany)}
+      ${m.lesson ? `<div class="lesson"><b>Механика ловушки</b>${m.lesson}</div>` : ""}
+      <div class="nav-btns">
+        <button class="btn primary" onclick="S.phase='community';render()">Ответ общины →</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "community"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow"><span class="actor-tag community">Ход общины</span> <span class="stage">· раунд ${S.storyIdx+1}</span></div>
+      <h2>Как отвечает община?</h2>
+      <p class="dim">Обсудите варианты. Сильные ответы стоят ресурсов — а ресурсы на всю партию.</p>
+      <div class="choices">
+        ${story().communityActions.map((a,i)=>{
+          const afford = Object.entries(a.cost||{}).every(([r,c]) => S.res[r] >= c);
+          return `
+          <button class="choice community ${afford?"":"disabled"}" ${afford?`onclick="chooseAction(story().communityActions[${i}])"`:`aria-disabled="true" title="Не хватает ресурса"`}>
+            <span class="cbadge">${i+1}</span>
+            <span class="ctext">
+              <span class="clabel">${a.label}</span>
+              <span class="csub">${a.sub}${afford?"":" · ✕ не хватает ресурса"}</span>
+            </span>
+            <span class="cdp">${a.dp<0?a.dp:"±0"}</span>
+          </button>`;}).join("")}
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "communityResult"){
+    const a = S.chosenAction;
+    h = `
+    <div class="scene">
+      <div class="eyebrow"><span class="actor-tag community">Община</span></div>
+      <h2>${a.label}</h2>
+      <p>${a.result}</p>
+      ${effLines(S.lastDelta, [], []) + `<p class="dim">Оспорено (не устранено): ${(a.closes||[]).filter(v=>S.challenged.has(v)).map(v=>VIOLATIONS[v].label).join(", ") || "—"}</p>`}
+      ${Object.keys(a.cost||{}).length ? `<p class="dim">Потрачено: ${Object.entries(a.cost).map(([r,c])=>`${c} ${RESOURCES[r].label}`).join(", ")}.</p>` : ""}
+      <div class="nav-btns">
+        <button class="btn primary" onclick="goSummary()">Итог раунда →</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "summary"){
+    h = `
+    <div class="scene">
+      <div class="eyebrow">Итог раунда ${S.storyIdx+1} <span class="stage">· ${story().trap}</span></div>
+      <h2>Где мы оказались</h2>
+      <p class="dim">Состояние партии — на панели выше: давление проекта, ресурсы, открытые нарушения.
+      Помните: каждое открытое нарушение добавит проекту +${DRIFT_PER_VIOLATION} в начале следующего раунда.</p>
+      <div class="debrief-q"><b>Вопрос раунда — обсудите</b><p>${story().debrief}</p></div>
+      <div class="nav-btns">
+        ${S.storyIdx + 1 < STORIES.length
+          ? `<button class="btn primary" onclick="nextStory()">История ${S.storyIdx+2}: ${STORIES[S.storyIdx+1].title} →</button>`
+          : `<button class="btn primary" onclick="goFinal('stop')">К финалу партии →</button>`}
+        <button class="btn ghost" onclick="goFinal('stop')">Остановить партию и перейти к дебрифу</button>
+      </div>
+    </div>`;
+  }
+
+  else if (S.phase === "final"){
+    const v = S.violations.size;
+    let verdict, cls;
+    if (S.finalReason === "loss"){
+      cls = "loss";
+      verdict = "Точка невозврата. Компания продвинула проект быстрее, чем община успела закрыть нарушения согласия. Дальше решают уже не переговоры.";
+    } else if (S.finalReason === "win"){
+      cls = "win";
+      verdict = "Проект откачен. Община добилась паузы. Это не означает восстановления прав или получения СПОС: открытые нарушения необходимо устранить.";
+    } else {
+      cls = "mid";
+      verdict = "Процесс остался спорным. Проект не дошёл до точки невозврата, но и не был откачен. Открытые нарушения необходимо рассмотреть отдельно от решения общины.";
+    }
+    let quality;
+    if (v === 0) quality = "В модели не осталось открытых нарушений. Это не подтверждает получение СПОС.";
+    else if (v === 1) quality = "Осталось одно нарушение. Процесс спорный; возможность восстановления требует проверки.";
+    else if (v <= 3) quality = "Осталось несколько нарушений. Формально процесс мог продолжаться, но качество согласия под вопросом.";
+    else quality = "Осталось много нарушений. Сохраняются серьёзные препятствия для свободного и информированного решения.";
+
+    h = `
+    <div class="scene">
+      <div class="eyebrow">Финал партии</div>
+      <h2>Давление проекта: ${S.project} / ${MAX}</h2>
+      <div class="verdict ${cls}">${verdict}</div>
+      <ul class="final-list">
+        <li><span>Открытых нарушений</span><b style="color:var(--kapok)">${v}</b></li>
+        ${[...S.violations].map(x=>`<li><span style="color:var(--paper-dim)">— ${VIOLATIONS[x].label}</span><span style="color:var(--paper-faint)">${VIOLATIONS[x].principle}</span></li>`).join("")}
+        <li><span>Остаток ресурсов</span><span>${Object.entries(RESOURCES).map(([k,r])=>`${r.label} ${S.res[k]}`).join(" · ")}</span></li>
+      </ul>
+      <div class="lesson"><b>Состояние процесса</b>${quality}</div>
+      <div class="debrief-q"><b>Самостоятельное решение общины (не юридическое подтверждение СПОС)</b>
+      ${S.decision ? '<p>'+({consent:"Согласие",conditional:"Условное согласие",refusal:"Отказ",defer:"Решение отложено"}[S.decision])+'</p>' : '<div class="nav-btns"><button class="btn" onclick="recordDecision(\'consent\')">Согласие</button><button class="btn" onclick="recordDecision(\'conditional\')">Условное согласие</button><button class="btn" onclick="recordDecision(\'refusal\')">Отказ</button><button class="btn" onclick="recordDecision(\'defer\')">Отложить решение</button></div>'}
+      ${S.violations.size ? '<p class="dim">Открытые нарушения сохраняются независимо от выбранного решения.</p>' : ''}
+      </div>
+      <div class="debrief-q"><b>Вопросы для дебрифа</b>
+        <ol class="debrief">
+          <li>В какой момент процесс перестал быть свободным?</li>
+          <li>Что сильнее всего двигало проект вперёд — ходы компании или незакрытые нарушения?</li>
+          <li>На что общине не хватило ресурсов? Что бы вы разменяли иначе?</li>
+          <li>Какие нарушения остались открытыми — и почему именно они?</li>
+          <li>Было ли получено согласие — или согласие пытались добыть?</li>
+        </ol>
+      </div>
+      <div class="epilogue"><b>Разбор сценария</b><p>${EPILOGUE}</p></div>
+      <div class="nav-btns">
+        <button class="btn primary" onclick="if(confirm('Начать заново?'))startGame()">Начать партию заново</button>
+        <button class="btn ghost" onclick="exportGame()">Экспорт журнала (JSON)</button>
+      </div>
+    </div>`;
+  }
+
+  $main.innerHTML = h;
+  if (S.phase !== "start") window.scrollTo({top: 0});
+}
+
+function renderLog(){
+  if (!S) return;
+  $log.innerHTML = S.log.length
+    ? [...S.log].reverse().map(l=>`
+      <div class="lrow">
+        <span class="lround">${l.round}</span>
+        <span class="lwho ${l.who}">${l.who==="company"?"Компания":l.who==="community"?"Община":"Игра"}</span>
+        <span class="ltext">${esc(l.text)}</span>
+        <span class="ldp ${l.dp>0?"up":l.dp<0?"down":""}">${l.dp>0?"+"+l.dp:l.dp<0?l.dp:""}</span>
+      </div>`).join("")
+    : `<div class="lrow"><span class="ltext">Пока пусто.</span></div>`;
+}
+
+/* ---------- панель фасилитатора ---------- */
+const $fac = document.getElementById("fac");
+document.getElementById("facFab").addEventListener("click", ()=>{
+  $fac.classList.toggle("open");
+  if ($fac.classList.contains("open")) renderFac();
+});
+
+function facAdj(what, d){
+  if(S.phase === "final") return;
+  if (what === "project"){ applyDelta(d); addLog("system", `Фасилитатор: проект ${S.lastDelta>0?"+":""}${S.lastDelta}.`, S.lastDelta); }
+  else if (Object.hasOwn(RESOURCES,what)) { const old=S.res[what]; S.res[what] = Math.max(0, Math.min(3, old + d)); addLog("system", `Фасилитатор: ${RESOURCES[what].label} ${old} → ${S.res[what]}`,0); }
+  render(); renderFac();
+}
+function facVio(key, on){
+  if(S.phase === "final") return;
+  if (!Object.hasOwn(VIOLATIONS,key)) return;
+  if (!on && !confirm("Подтверждено фактическое устранение нарушения?")) { renderFac(); return; }
+  on ? S.violations.add(key) : S.violations.delete(key);
+  S.challenged.delete(key);
+  addLog("system", `Фасилитатор: ${VIOLATIONS[key].label} — ${on?"открыто":"устранено"}`,0);
+  render(); renderFac();
+}
+function facJump(i){ if(S.phase === "final" || i <= S.storyIdx || S.visited.has(i) || !confirm("Перейти к новой истории?")) return; goStory(i); renderFac(); }
+
+function renderFac(){
+  $fac.innerHTML = `
+    <h4>Панель фасилитатора</h4>
+    <div class="fsec">
+      <div class="flabel">Шкала проекта: ${S.project}</div>
+      <div class="frow">
+        <button class="fbtn" onclick="facAdj('project',-5)">−5</button>
+        <button class="fbtn" onclick="facAdj('project',-1)">−1</button>
+        <button class="fbtn" onclick="facAdj('project',1)">+1</button>
+        <button class="fbtn" onclick="facAdj('project',5)">+5</button>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="flabel">Ресурсы</div>
+      ${Object.entries(RESOURCES).map(([k,r])=>`
+        <div class="frow"><span class="fname">${r.label}: ${S.res[k]}</span>
+          <button class="fbtn" onclick="facAdj('${k}',-1)">−</button>
+          <button class="fbtn" onclick="facAdj('${k}',1)">+</button>
+        </div>`).join("")}
+    </div>
+    <div class="fsec">
+      <div class="flabel">Нарушения</div>
+      ${Object.entries(VIOLATIONS).map(([k,v])=>`
+        <label class="vtoggle"><input type="checkbox" ${S.violations.has(k)?"checked":""} onchange="facVio('${k}', this.checked)"> ${v.label}</label>`).join("")}
+    </div>
+    <div class="fsec">
+      <div class="flabel">Навигация</div>
+      <div class="frow">
+        ${STORIES.map((s,i)=>`<button class="fbtn" title="${s.title}" onclick="facJump(${i})">И${i+1}</button>`).join("")}
+        <button class="fbtn" onclick="goFinal('stop');renderFac()">Финал</button>
+        <button class="fbtn" style="border-color:rgba(224,83,47,.6);color:var(--achiote-soft)" onclick="if(confirm('Начать партию заново?')){startGame();renderFac()}">Сброс</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- журнал: показать/скрыть ---------- */
+document.getElementById("logToggle").addEventListener("click", function(){
+  const open = !$log.hidden;
+  $log.hidden = open;
+  this.setAttribute("aria-expanded", String(!open));
+  this.textContent = (open ? "▸" : "▾") + " Журнал партии (для дебрифа)";
+});
+
+const SAVE_KEY="tamaani-meridian-v09";
+function snapshot(){ return {...S,violations:[...S.violations],challenged:[...S.challenged],visited:[...S.visited]}; }
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));}catch(e){console.warn("Save unavailable",e);}}
+function exportGame(){const blob=new Blob([JSON.stringify({version:"0.9",scenario:"meridian",...snapshot()},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="tamaani-session.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function recordDecision(value){if(S.phase!=="final" || S.decision || !["consent","conditional","refusal","defer"].includes(value))return;S.decision=value;addLog("community","Итоговое решение: "+value,0);render();}
+function render(){ renderDash(); renderMain(); renderLog(); saveGame(); }
+function restoreGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const x=JSON.parse(raw);if(!Array.isArray(x.visited)||!Array.isArray(x.challenged)||!Array.isArray(x.violations)||!STORIES[x.storyIdx])return false;S={...x,violations:new Set(x.violations),challenged:new Set(x.challenged),visited:new Set(x.visited)};render();return true;}catch(e){return false;}}
+if(!restoreGame())startGame();
+</script>
+</body>
+</html>
