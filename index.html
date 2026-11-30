@@ -722,6 +722,9 @@
     html { font-size: 16px; }
     .hero-descriptor, .section-intro { font-size: 1.08rem; }
   }
+
+nav .nav-wordmark{display:flex;align-items:center;white-space:nowrap;flex-shrink:0;color:#4950a2}nav .nav-wordmark img{flex:none}nav .nav-center{gap:clamp(.55rem,1.25vw,1.4rem);align-items:center}nav .nav-center li a{white-space:nowrap;font-size:.69rem}nav .nav-right{gap:.65rem;flex-shrink:0}nav .nav-cta{white-space:nowrap;background:#8f449a!important;color:white!important}nav .nav-cta:hover{background:#74327f!important}nav{gap:1rem;padding-inline:clamp(1rem,2vw,2.5rem)}.btn-primary,.btn-cta-primary{background:#8f449a;color:white}.btn-primary:hover,.btn-cta-primary:hover{background:#74327f}h1,h2{color:#4950a2}.section-tag,.dossier-tag{color:#a83d26}.btn-secondary{border-color:#8f449a;color:#74327f}.lang-btn.active{background:#4950a2}
+@media(max-width:1250px){nav .nav-center{display:none}nav .nav-wordmark{font-size:.78rem}}@media(max-width:520px){nav{gap:.4rem;padding-inline:.6rem}nav .nav-wordmark{font-size:.65rem;letter-spacing:0}nav .nav-wordmark img{width:24px;height:24px;margin-right:4px!important}nav .nav-right{gap:.35rem}nav .lang-btn{padding:.3rem .4rem}nav .nav-cta{padding:.45rem .55rem;font-size:.65rem}}
 </style>
 <link rel="icon" type="image/svg+xml" href="assets/tamaani-logo.svg">
 </head>
@@ -732,8 +735,8 @@
   <a href="#" class="nav-wordmark"><img src="assets/tamaani-logo.svg" alt="" width="30" height="30" style="vertical-align:middle;margin-right:8px">Tamaani <span>·</span> Field Tool</a>
   <ul class="nav-center">
     <li><a href="#how" data-i18n="nav_how">How it works</a></li>
-    <li><a href="#learn" data-i18n="nav_learn">What participants learn</a></li>
-    <li><a href="#who" data-i18n="nav_who">Who it's for</a></li>
+    <li><a href="#learn" data-i18n="nav_learn">Learning</a></li>
+    <li><a href="#who" data-i18n="nav_who">Audience</a></li>
     <li><a href="#formats" data-i18n="nav_formats">Formats</a></li>
     <li><a href="#about" data-i18n="nav_about">About</a></li>
     <li><a href="blog.html" data-i18n="nav_blog">Blog</a></li>
@@ -844,7 +847,7 @@
 <!-- LEARN -->
 <section id="learn" style="padding:0;">
   <div class="learn-left">
-    <div class="section-tag" data-num="02" data-i18n="learn_tag">What participants learn</div>
+    <div class="section-tag" data-num="02" data-i18n="learn_tag">Learning</div>
     <h2 data-i18n="learn_h2">FPIC as a <em>lived process</em>, not a legal principle.</h2>
     <p class="section-intro" data-i18n="learn_intro">Participants do not learn about FPIC from a presentation. They experience it — under pressure, with incomplete information, and real consequences.</p>
   </div>
@@ -1135,8 +1138,8 @@ const T = {
     partner_note: "Tamaani is a learning simulation, not a substitute for Indigenous Peoples' own decision-making processes or for free, prior and informed consent.",
     partner_btn: "Discuss a pilot or partnership →",
     nav_how: "How it works",
-    nav_learn: "What participants learn",
-    nav_who: "Who it's for",
+    nav_learn: "Learning",
+    nav_who: "Audience",
     nav_formats: "Formats",
     nav_about: "About",
     nav_blog: "Blog",
@@ -1174,7 +1177,7 @@ const T = {
     m3_desc: "Every unresolved violation of consent adds extra pressure automatically at the start of the next round — silence works in the company's favor.",
     events_title: "Sample violations tracked in-game",
     events: ["Access granted without consent","Territory declared unsafe","Decision made before consultation","Formal information only","Community leadership bypassed","Independent verification denied","State force used for access","Consultation reduced to a formality"],
-    learn_tag: "What participants learn",
+    learn_tag: "Learning",
     learn_h2: "FPIC as a <em>lived process</em>, not a legal principle.",
     learn_intro: "Participants do not learn about FPIC from a presentation. They experience it — under pressure, with incomplete information, and real consequences.",
     lc1_h: "How promises become pressure",
@@ -1300,7 +1303,7 @@ const T = {
     partner_note: "Tamaani — учебная симуляция, а не замена собственных процедур принятия решений коренными народами или получения их свободного, предварительного и осознанного согласия.",
     partner_btn: "Обсудить пилот или партнёрство →",
     nav_how: "Как это работает",
-    nav_learn: "Чему учатся участники",
+    nav_learn: "Обучение",
     nav_who: "Для кого",
     nav_formats: "Форматы",
     nav_about: "О проекте",
@@ -1339,7 +1342,7 @@ const T = {
     m3_desc: "Каждое незакрытое нарушение согласия автоматически добавляет давление в начале следующего раунда — молчание работает на компанию.",
     events_title: "Примеры нарушений, которые отслеживает игра",
     events: ["Доступ предоставлен без согласия","Территория признана опасной","Решение принято до консультации","Только формальное информирование","Игнорирование легитимных представителей общины","Отказ в независимой проверке","Государственная сила для обеспечения доступа","Консультация сведена к формальности"],
-    learn_tag: "Чему учатся участники",
+    learn_tag: "Обучение",
     learn_h2: "СПОС как <em>живой процесс</em>, а не правовой принцип.",
     learn_intro: "Участники не узнают о СПОС из презентации. Они переживают его — под давлением, при неполноте информации и с реальными последствиями.",
     lc1_h: "Как обещания превращаются в давление",
@@ -1465,16 +1468,16 @@ const T = {
     partner_note: "Tamaani es una simulación educativa, no sustituye los procesos de decisión propios de los pueblos indígenas ni el consentimiento libre, previo e informado.",
     partner_btn: "Conversar sobre un piloto o alianza →",
     nav_how: "Cómo funciona",
-    nav_learn: "Qué aprenden los participantes",
-    nav_who: "Para quién es",
+    nav_learn: "Aprendizaje",
+    nav_who: "Público",
     nav_formats: "Formatos",
-    nav_about: "Acerca de",
+    nav_about: "Proyecto",
     nav_blog: "Blog",
-    nav_cta: "Jugar a Tamaani",
+    nav_cta: "Jugar",
     hero_tag: "Simulación de negociación CLPI",
     hero_subtitle: "La Mina del Consentimiento",
     hero_desc: 'Un <strong>juego de cartas</strong> de formación práctica sobre <strong>el consentimiento indígena, las negociaciones mineras y la asimetría de poder.</strong> Los participantes experimentan cómo el consentimiento es moldeado, presionado, debilitado o protegido cuando un proyecto minero entra en territorios indígenas. No es una conferencia. Es un ejercicio práctico sobre CLPI, riesgo y dinámica real de negociación.',
-    hero_cta1: "Jugar a Tamaani",
+    hero_cta1: "Jugar",
     hero_cta2: "Ver cómo funciona",
     hero_video_label: "Imágenes de campo",
     hero_video_sound_on: "🔇 Sonido",
@@ -1504,7 +1507,7 @@ const T = {
     m3_desc: "Cada violación de consentimiento sin resolver añade presión automáticamente al inicio de la siguiente ronda — el silencio favorece a la empresa.",
     events_title: "Ejemplos de violaciones que rastrea el juego",
     events: ["Acceso otorgado sin consentimiento","Territorio declarado peligroso","Decisión tomada antes de la consulta","Solo información formal","Representantes legítimos de la comunidad ignorados","Verificación independiente denegada","Fuerza estatal usada para el acceso","Consulta reducida a un trámite"],
-    learn_tag: "Qué aprenden los participantes",
+    learn_tag: "Aprendizaje",
     learn_h2: "La CLPI como <em>proceso vivido</em>, no como principio jurídico.",
     learn_intro: "Los participantes no aprenden sobre la CLPI a través de una presentación. La viven — bajo presión, con información incompleta y consecuencias reales.",
     lc1_h: "Cómo las promesas se convierten en presión",
@@ -1519,7 +1522,7 @@ const T = {
     lc5_p: "Qué hace que un mecanismo de queja sea legítimo, accesible y realmente receptivo a las preocupaciones de la comunidad.",
     lc6_h: "Por qué algunos daños son irreversibles",
     lc6_p: "Los participantes se enfrentan a momentos en los que ni el consentimiento más perfecto posterior puede deshacer el daño ya causado — y aprenden a reconocer esos momentos de antemano.",
-    who_tag: "Para quién es",
+    who_tag: "Público",
     who_h2: "Para quienes ya saben<br><em>que algo está roto.</em>",
     who_intro: "Tamaani no es una introducción a la minería para audiencias generales. Es una herramienta de campo para personas que trabajan con, en o alrededor de negociaciones extractivas — y quieren profundizar.",
     wc1_h: "Comunidades y organizaciones indígenas",
@@ -1550,7 +1553,7 @@ const T = {
     f4_name: "Adaptación regional", f4_dur: "A medida",
     f4_desc: "Cartas, escenarios, mazos de eventos y referencias de casos adaptados a una región específica, marco legal, tipo de mineral o contexto comunitario. Incluye un proceso de codesarrollo.",
     f4_for: "Alianzas a largo plazo. Programas de formación regionales. Aprendizaje contextualizado.",
-    about_tag: "Acerca del proyecto",
+    about_tag: "Proyectol proyecto",
     about_h2: "Desarrollado desde la<br><em>investigación y el análisis de casos.</em>",
     about_p1: "El proyecto Tamaani fue creado en el marco del Laboratorio de Transformación de la Imperialidad.",
     about_p2: "El juego está orientado a apoyar el derecho de los pueblos indígenas al consentimiento libre, previo e informado (CLPI).",
@@ -1565,7 +1568,7 @@ const T = {
     roadmap_p: "Ya se puede explorar en línea el prototipo basado en el caso Sarayaku. Una adaptación digital independiente de la negociación ficticia Meridian Minerals está en desarrollo, con una experiencia apta para móviles prevista. Todavía no existe una aplicación móvil terminada.",
     roadmap_btn: "Explorar el prototipo en línea →",
     cta_p: "Tamaani ofrece simulaciones facilitadas de negociación sobre el CLPI para organizaciones indígenas, empresas, inversionistas, universidades y sociedad civil. Consulte sobre una sesión piloto, un taller adaptado o una colaboración financiada.",
-    cta_btn: "Jugar a Tamaani →",
+    cta_btn: "Jugar →",
     cta_s1: "Descargar nota conceptual",
     cta_s2: "Hablar sobre alianza",
     blog_tag: "Novedades",
